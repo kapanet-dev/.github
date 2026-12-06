@@ -6,6 +6,8 @@
 
 공개 저장소의 GitHub 조회수와 clone 수를 매일 보존하고 README 배지로 보여 주는 재사용 워크플로입니다. 외부 방문 추적 픽셀은 사용하지 않습니다. `visitors`는 README 이미지 조회수가 아니라 **GitHub 저장소 traffic views**입니다.
 
+코드 리뷰, 비용 확인, 커밋 전 검사에 쓰는 [에이전트 작업 도구와 설치 안내](agent-tools/README.md)도 제공합니다.
+
 ## 저장소 연결
 
 1. 이 저장소를 공개 `pacappkor/.github`로 게시한 뒤, 조직의 각 공개 저장소에 아래 설정을 적용합니다. 기본 브랜치는 `main`이어야 합니다.

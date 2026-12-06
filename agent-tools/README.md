@@ -6,7 +6,7 @@
 | 도구 | 범주와 용도 | 도구 라이선스 | 지원 에이전트·실행 방식 | 설치 또는 시작 예 | 확인일 | 주의점 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Open Code Review](open-code-review.md) | 코드 리뷰: Git 변경과 주변 코드를 읽고 줄 단위 리뷰 의견을 생성합니다 | Apache-2.0 | 독립 CLI; Claude Code·Codex·Cursor·opencode 등 | `npm install -g @alibaba-group/open-code-review` | 2026-12-06 | 모델에 변경 파일·주변 코드 전송 |
-| [TokenEconomizer](tokeneconomizer.md) | 비용 절감: 과거 세션에서 저장소 규칙을 배우고 미사용 도구와 반복 실패를 줄입니다 | MIT | Claude Code·Codex·Copilot CLI·Pi; opencode 등 실험적 | Pi: `pi install git:github.com/microsoft/TokenEconomizer` | 2026-12-06 | 호스트별 기능 차이·추가 모델 호출 |
+| [TokenEconomizer](tokeneconomizer.md) | 비용 절감: 미사용 도구와 반복 실패를 줄이며, 저장소 규칙 학습은 기본적으로 꺼져 있습니다 | MIT | Claude Code·Codex·Copilot CLI·Pi; opencode 등 실험적 | Pi: `pi install git:github.com/microsoft/TokenEconomizer` | 2026-12-06 | 호스트별 기능 차이·추가 모델 호출 |
 | [AGENTS.md](agents-md.md) | 지시 파일: 빌드·검사·작업 경계를 에이전트가 찾을 수 있는 파일에 기록합니다 | MIT (공식 저장소) | Codex·opencode 등 | 설치 없음: `AGENTS.md` 작성 | 2026-12-06 | 지시문은 권한 통제가 아님 |
 | [Repomix](repomix.md) | 컨텍스트 준비: 선택한 파일을 모델에 전달하기 전에 하나의 문서로 묶습니다 | MIT | 독립 CLI; Claude Code·Codex 등 스킬 별도 | `npm install -g repomix` | 2026-12-06 | 묶음 파일을 그대로 공유하지 않기 |
 | [ccusage](ccusage.md) | 사용량 관찰: 로컬 세션 기록으로 호스트별 토큰 사용량과 추정 비용을 집계합니다 | MIT | Claude Code·Codex·opencode 등 | 일회 실행: `npx ccusage@latest` | 2026-12-06 | 추정 비용은 청구서가 아님 |

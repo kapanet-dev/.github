@@ -3,7 +3,7 @@
 
 # TokenEconomizer
 
-과거 세션에서 저장소 규칙을 배우고 미사용 도구와 반복 실패를 줄입니다.
+미사용 도구와 반복 실패를 줄이며, 저장소 규칙 학습은 기본적으로 꺼져 있습니다.
 
 ## 설치와 사용
 
@@ -19,7 +19,7 @@ Claude Code는 복제본을 유지해야 합니다. 코드를 검토한 뒤 신�
 
 ## 권한과 되돌리기
 
-학습한 규칙은 로컬에 저장하지만 세션을 요약하거나 반복 실패를 판정할 때 호스트 모델을 호출합니다. 따라서 로그의 코드나 명령 출력이 원격 모델에 전달될 수 있고 비용도 생깁니다. 플러그인 전용 API 키는 필요하지 않습니다. 절감률은 작업과 호스트에 따라 달라집니다.
+[추가 모델 호출 안내](https://github.com/microsoft/TokenEconomizer/blob/main/plugin/README.md#model-calls-and-api-keys)에 따르면 반복 실패를 판정하거나 학습을 켜고 규칙을 제안할 때 호스트 모델을 호출할 수 있습니다. 이 호출에는 잘린 명령·오류 줄, 편집한 파일명 등 요약 정보가 들어가며 파일 본문이나 사용자 프롬프트는 보내지 않습니다. 요약에도 민감한 값이 남을 수 있고 호출 비용이 발생할 수 있습니다. 플러그인 전용 API 키는 필요하지 않습니다. 절감률은 작업과 호스트에 따라 달라집니다.
 
 Claude Code에서 일시 중지하려면 `TE_DISABLE=1 claude`로 시작합니다. 제거 전 `/tokeneconomizer:repos`로 대상 저장소를 찾고 각각 `/tokeneconomizer:toolprune restore`로 도구를 복원합니다. 이후 `claude plugin uninstall tokeneconomizer@tokeneconomizer`, `claude plugin marketplace remove tokeneconomizer` 순으로 해제합니다. Pi는 `pi remove git:github.com/microsoft/TokenEconomizer`로 제거합니다. 학습 데이터 삭제는 별도입니다. [호스트별 복원 절차](https://github.com/microsoft/TokenEconomizer/blob/main/plugin/README.md)를 확인합니다.
 

@@ -13,7 +13,7 @@
 pip install pre-commit
 ```
 
-기존 `.pre-commit-config.yaml`이 있다면 덮어쓰지 말고 `repo`, `rev`, `hooks`를 검토합니다. 없으면 `pre-commit sample-config`의 출력을 검토해 파일을 작성합니다. 검토한 훅만 남겨 리비전을 고정하고 `pre-commit install`로 현재 복제본에 연결합니다. `pre-commit run --all-files`로 전체 파일에 적용한 뒤 변경된 diff를 확인합니다.
+기존 `.pre-commit-config.yaml`이 있다면 덮어쓰지 말고 `repo`, `rev`, `hooks`를 검토합니다. 없으면 `pre-commit sample-config`의 출력을 검토해 파일을 작성합니다. 검토한 훅만 남겨 리비전을 고정하고 `pre-commit install`로 현재 복제본에 연결합니다. `pre-commit run --all-files`로 Git 추적 파일 중 [각 훅의 파일 필터](https://pre-commit.com/#filtering-files-with-types)에 맞는 파일을 검사한 뒤 변경된 diff를 확인합니다.
 
 ## 권한과 되돌리기
 

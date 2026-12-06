@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# pacappkor 공통 GitHub 설정
+# kapanet 공통 GitHub 설정
 
-[![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pacappkor/.github/traffic/.traffic/badge-views.json)](https://github.com/pacappkor/.github)
-[![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/pacappkor/.github/traffic/.traffic/badge-clones.json)](https://github.com/pacappkor/.github)
+[![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet/.github/traffic/.traffic/badge-views.json)](https://github.com/kapanet/.github)
+[![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet/.github/traffic/.traffic/badge-clones.json)](https://github.com/kapanet/.github)
 
 공개 저장소의 GitHub 조회수와 clone 수를 매일 보존하고 README 배지로 보여 주는 재사용 워크플로입니다. 외부 방문 추적 픽셀은 사용하지 않습니다. `visitors`는 README 이미지 조회수가 아니라 **GitHub 저장소 traffic views**입니다.
 
@@ -10,9 +10,9 @@
 
 ## 저장소 연결
 
-1. 이 저장소를 공개 `pacappkor/.github`로 게시한 뒤, 조직의 각 공개 저장소에 아래 설정을 적용합니다. 기본 브랜치는 `main`이어야 합니다.
+1. 이 저장소를 공개 `kapanet/.github`로 게시한 뒤, 조직의 각 공개 저장소에 아래 설정을 적용합니다. 기본 브랜치는 `main`이어야 합니다.
 2. GitHub에서 fine-grained personal access token을 생성합니다.
-   - **Resource owner: pacappkor**
+   - **Resource owner: kapanet**
    - **Repository access: Only select repositories** → 집계할 저장소만 선택
    - **Repository permissions → Administration: Read-only**
    - Metadata read는 GitHub가 자동 부여합니다. 별도의 Contents 쓰기, Actions 쓰기, 조직 관리 권한은 부여하지 않습니다.

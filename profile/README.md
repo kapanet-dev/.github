@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# pacappkor
+# kapanet
 
 함께 만드는 열린 학습 도구와 자료.
 

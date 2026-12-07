@@ -15,9 +15,9 @@
 
 | 명령 | 동작과 재실행 시 주의점 |
 | --- | --- |
-| `merge_ready.py <repo> [--prefix revised/] [--merge]` | 초안 제외. `CLEAN`, 현재 head의 유효한 Codex 상태, 미해결 Codex 스레드 없음이 모두 필요합니다. 기본은 조회만 합니다. `--merge`는 확인한 head에만 squash 병합을 요청하고 브랜치를 삭제합니다. 필수 CI는 저장소 규칙셋에서 강제해야 합니다. 이미 병합된 PR은 조회하지 않습니다. |
+| `merge_ready.py <repo> [--prefix revised/] [--merge]` | 초안 제외. GitHub의 `CLEAN` 상태와 [Codex 게이트 판정](../../docs/codex-gate.md)의 `success`가 필요하며, 조회 중 PR의 현재 head가 바뀌면 제외합니다. 상태 댓글만 확인하는 것이 아니라 게이트와 같은 승인 신호 및 미해결 스레드 판정을 사용합니다. 기본은 조회만 합니다. `--merge`는 확인한 head에만 squash 병합을 요청하고 브랜치를 삭제합니다. 필수 CI는 저장소 규칙셋에서 강제해야 합니다. 이미 병합된 PR은 조회하지 않습니다. |
 | `codex_resolve.py <repo> <PR> [--dry-run] [--no-review]` | **해당 Codex 지적을 수정하고 푸시한 뒤**, 해결할 스레드를 먼저 확인하세요. 실제 실행은 PR의 아직 열린 Codex 스레드를 모두 해결합니다. 이미 해결된 스레드는 건너뛰지만 `--no-review` 없이는 실행할 때마다 `@codex review`를 게시합니다. |
-| `codex_states.py <repo>` | 초안 제외. 코드·보안 상태, 오래된 head, PR의 전체 👍 수를 집계합니다. 반응 수는 승인 증거가 아닙니다. |
+| `codex_states.py <repo>` | 초안 제외. 상태 댓글의 코드·보안 상태, 오래된 head, PR의 전체 👍 수를 집계합니다. 전체 반응 수는 봇 신원이나 반응 시각을 검증하지 않으므로 승인 증거가 아닙니다. 게이트 판정을 확인하려면 `merge_ready.py`를 사용하세요. |
 | `codex_findings.py <repo> <출력.md> [--include-reacted]` | 열린 Codex 스레드의 첫 댓글을 우선순위와 함께 로컬 파일에 덮어씁니다. 원래 필터대로 👍가 하나라도 있는 PR은 기본 제외합니다. 모든 대상에서 찾으려면 `--include-reacted`를 지정하세요. |
 | `label_prs.py [--repo <repo>] [--dry-run]` | 브랜치에 첫 번째로 일치하는 규칙으로 빠진 라벨만 추가하고, 마일스톤이 비어 있으면 해당 마일스톤을 지정합니다. 다른 소유자에는 `--repo`가 필요하며 여러 번 지정할 수 있습니다. |
 | `roadmap_sync.py [--dry-run] [--spec <파일.py>]` | 이름이 같은 라벨·마일스톤·이슈와 기존 번호를 재사용하고, 빠진 하위 이슈 링크를 추가합니다. 명세의 본문·마일스톤과 다르면 덮어쓰므로 먼저 `--dry-run`과 실제 이슈를 확인하세요. 동시 실행은 피하고 중복 제목은 먼저 정리하세요. |

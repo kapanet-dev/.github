@@ -5,4 +5,4 @@
 
 Open learning tools and resources, built together.
 
-[에이전트 작업 도구와 설치 안내](https://github.com/kapanet-dev/.github/blob/main/agent-tools/README.md)
+[에이전트 설정과 스킬](https://github.com/kapanet-dev/agent-skills) · [작업 도구 목록과 설치 안내](https://github.com/kapanet-dev/agent-skills/tree/main/tools)

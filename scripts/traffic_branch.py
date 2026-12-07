@@ -21,8 +21,8 @@ def synchronize(branch, directory):
     if branch == 'main' or branch.startswith('-'):
         raise ValueError('counting branch cannot be main or an option')
     git('check-ref-format', f'refs/heads/{branch}')
-    git('config', 'user.name', 'antisocial-socialist')
-    git('config', 'user.email', '355263797+antisocial-socialist@users.noreply.github.com')
+    git('config', 'user.name', 'kapanet-dev')
+    git('config', 'user.email', '365847530+kapanet-dev@users.noreply.github.com')
     remote = f'refs/remotes/origin/{branch}'
     exists = git('show-ref', '--verify', '--quiet', remote, check=False).returncode == 0
     if not exists:

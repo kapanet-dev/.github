@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Summarize Codex review state for open, non-draft PRs."""
 from collections import Counter
+from pathlib import Path
+import sys
 
 from _github import GitHub, entry, parser
-from merge_ready import latest_state
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from codex_gate import latest_state  # noqa: E402
 
 
 def main():

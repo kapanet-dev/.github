@@ -6,22 +6,24 @@ import sys
 from _github import GitHub, entry, parser
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from codex_gate import latest_state, review_status, thread_status  # noqa: E402
+from codex_gate import GitHub as GateGitHub, head_sha, inspect_pr  # noqa: E402
 
 
-def blockers(pr, comments, threads):
-    why = []
+def blockers(api, pr):
     if pr['mergeStateStatus'] != 'CLEAN':
-        why.append(f"merge={pr['mergeStateStatus']}")
-    state = latest_state(comments)
-    checks = [thread_status(threads)]
-    if state is None:
-        why.append('no valid Codex state')
-    else:
-        checks.append(review_status(state.get('code_review'), pr['headRefOid'], 'code'))
-        if 'security_review' in state:
-            checks.append(review_status(state['security_review'], pr['headRefOid'], 'security'))
-    return why + [message for status, message in checks if status != 'success']
+        return [f"merge={pr['mergeStateStatus']}"]
+    n = pr['number']
+    expected_head = pr['headRefOid']
+    current = api.pull(n)
+    if current['state'] != 'open' or current['draft'] or head_sha(current) != expected_head:
+        return ['PR head or eligibility changed']
+    status, reason = inspect_pr(api, current)
+    if status != 'success':
+        return [reason]
+    current = api.pull(n)
+    if current['state'] != 'open' or current['draft'] or head_sha(current) != expected_head:
+        return ['PR head or eligibility changed']
+    return []
 
 
 def main():
@@ -31,12 +33,13 @@ def main():
     args = p.parse_args()
     gh = GitHub()
     target = f'{args.owner}/{args.repo}'
+    gate = GateGitHub(target, gh.env['GH_TOKEN'])
     prs = gh.prs(target, 'number,isDraft,headRefOid,headRefName,mergeStateStatus')
     for pr in sorted(prs, key=lambda pr: pr['number']):
         if pr['isDraft'] or not pr['headRefName'].startswith(args.prefix):
             continue
         n = pr['number']
-        why = blockers(pr, gh.comments(target, n), gh.threads(target, n))
+        why = blockers(gate, pr)
         if why:
             print(f'#{n} wait: {"; ".join(why)}')
         elif args.merge:

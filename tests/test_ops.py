@@ -26,16 +26,39 @@ class OperatorTests(unittest.TestCase):
 
     def test_merge_clean_current_only(self):
         clean = CASES['completed-clean']
-        self.assertEqual(blockers(PR, clean['comments'], clean['threads']), [])
-        self.assertTrue(blockers({**PR, 'headRefOid': 'f' * 40}, clean['comments'], []))
-        self.assertTrue(blockers({**PR, 'mergeStateStatus': 'BLOCKED'}, clean['comments'], []))
-        finding = CASES['unresolved-finding-thread']
-        self.assertTrue(blockers(PR, clean['comments'], finding['threads']))
+        api = Mock()
+        current = {**FIXTURES['pr'], 'draft': False}
+        api.pull.return_value = current
+        api.comments.return_value = clean['comments']
+        api.threads.return_value = []
+        api.reactions.return_value = []
+        api.reviews.return_value = []
+        pr = {**PR, 'number': current['number']}
+        self.assertEqual(blockers(api, pr), [])
+        self.assertTrue(blockers(api, {**pr, 'headRefOid': 'f' * 40}))
+        self.assertTrue(blockers(api, {**pr, 'mergeStateStatus': 'BLOCKED'}))
+        api.threads.return_value = CASES['unresolved-finding-thread']['threads']
+        self.assertTrue(blockers(api, pr))
+        api.threads.return_value = []
+        api.pull.side_effect = [current, {**current, 'draft': True}]
+        self.assertEqual(blockers(api, pr), ['PR head or eligibility changed'])
 
-    def test_malformed_latest_state_does_not_fall_back(self):
-        clean = CASES['completed-clean']['comments'][0]
-        invalid = {**clean, 'id': clean['id'] + 1, 'body': '<!-- codex-review-state:v1 {broken} -->'}
-        self.assertIn('no valid Codex state', blockers(PR, [clean, invalid], []))
+    def test_merge_uses_same_reaction_fallback_as_gate(self):
+        from codex_gate import timestamp
+
+        signals = FIXTURES['additional_signals']
+        api = Mock()
+        current = {**FIXTURES['pr'], 'draft': False, 'created_at': '2026-12-07T08:00:00Z'}
+        api.pull.return_value = current
+        api.comments.return_value = []
+        api.threads.return_value = []
+        api.reactions.return_value = [signals['reaction']]
+        api.reviews.return_value = []
+        api.head_activity_at.return_value = timestamp('2026-12-07T09:00:00Z')
+        pr = {**PR, 'number': current['number']}
+        self.assertEqual(blockers(api, pr), [])
+        api.head_activity_at.return_value = None
+        self.assertTrue(blockers(api, pr))
 
     def test_project_field_defaults_and_preservation(self):
         item = {'state': 'open', 'labels': [{'name': 'needs:review'}, {'name': 'priority:high'}]}

@@ -20,11 +20,13 @@ SHA = re.compile(r'[0-9a-f]{40}')
 MARKER = re.compile(r'<!--\s*codex-review-state:v1\s+(.*?)\s*-->', re.DOTALL)
 RECEIPT = '<!-- codex-review-receipt:v1 -->'
 REVIEWED_COMMIT = re.compile(r'^\*\*Reviewed commit:\*\* `([0-9a-f]{7,40})`\s*$', re.MULTILINE)
+CLEAN_PREFIX = r"(?:Codex Review: )?(?:Didn['’]t find any major issues\.|LGTM\b[.!]?)"
+CLEAN_LOOKING = re.compile(CLEAN_PREFIX, re.IGNORECASE)
 CLEAN_TEXT = re.compile(
-    r"(?:Codex Review: )?(?:Didn['’]t find any major issues\.|LGTM[.!]?)(?: "
+    CLEAN_PREFIX + r"(?: (?:"
     r":(?:\+1|rocket|tada):|Already looking forward to the next diff\.|Another round soon, please!|"
     r"Can['’]t wait for the next one!|Chef['’]s kiss\.|Hooray!|Keep it up!|Keep them coming!|"
-    r"More of your lovely PRs please\.|Nice work!|Swish!|You['’]re on a roll\.)?", re.IGNORECASE)
+    r"More of your lovely PRs please\.|Nice work!|Swish!|You['’]re on a roll\.))?", re.IGNORECASE)
 SECURITY_CLEAN = 'Security review completed. No security issues were found in this pull request.'
 THREAD_QUERY = '''
 query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -188,11 +190,13 @@ def body_signal(body, sha):
         lines = body.removeprefix(RECEIPT).strip().splitlines()
         commits = REVIEWED_COMMIT.findall(body)
         claims_clean = bool(lines and CLEAN_TEXT.fullmatch(lines[0]))
+        if lines and not claims_clean and CLEAN_LOOKING.match(lines[0]):
+            return 'unknown'
         security_clean = bool(lines and 'Codex Security Review' in lines[0]
                               and SECURITY_CLEAN in lines)
         if claims_clean or security_clean:
             if len(commits) != 1:
-                return 'finding'  # An incomplete receipt must not unblock approval.
+                return 'unknown'  # An incomplete receipt must not unblock approval.
             if security_clean or not sha.startswith(commits[0]):
                 return 'neutral'
             # The clean code receipt has exactly a summary and commit, then
@@ -203,10 +207,12 @@ def body_signal(body, sha):
                     or (tail and (not tail[0].startswith('<details> <summary>')
                                   or 'About Codex in GitHub' not in tail[0]
                                   or tail[-1] != '</details>'))):
-                return 'finding'
+                return 'unknown'
             return 'approval'
     elif CLEAN_TEXT.fullmatch(body):
         return 'approval'
+    elif CLEAN_LOOKING.match(body):
+        return 'unknown'
     # Do not infer approval from a substring of a longer findings report.
     return 'finding'
 
@@ -227,8 +233,8 @@ def extra_signals(sha, comments, reactions, reviews):
         if signal == 'approval':
             # An edit after a push must not make an older approval current.
             approvals.append((timestamp(comment['created_at']), 'PR comment'))
-        elif signal == 'finding':
-            blockers.append((timestamp(comment['updated_at']), 'failure'))
+        elif signal in ('finding', 'unknown'):
+            blockers.append((timestamp(comment['updated_at']), 'failure' if signal == 'finding' else 'unknown'))
     for review in reviews:
         if not is_codex(review.get('user')) or review['state'] == 'DISMISSED':
             continue
@@ -240,6 +246,8 @@ def extra_signals(sha, comments, reactions, reviews):
         signal = body_signal(review.get('body') or '', sha)
         if state == 'CHANGES_REQUESTED' or signal == 'finding':
             blockers.append((timestamp(review['submitted_at']), 'failure'))
+        elif signal == 'unknown':
+            blockers.append((timestamp(review['submitted_at']), 'unknown'))
         elif state in ('APPROVED', 'COMMENTED') and review.get('commit_id') == sha and (
                 signal == 'approval' or (state == 'APPROVED' and signal == 'empty')):
             approvals.append((timestamp(review['submitted_at']), 'PR review'))
@@ -295,6 +303,8 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
         return 'failure', 'Newer or simultaneous Codex findings or unrecognized review'
     if 'pending' in newer:
         return 'pending', 'Codex review is still running'
+    if 'unknown' in newer:
+        return 'pending', 'Could not verify newer Codex approval text'
     return result
 
 

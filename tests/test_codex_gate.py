@@ -166,6 +166,40 @@ class SignalTests(unittest.TestCase):
         self.assertEqual(self.verdict(comments=[{**clean, 'user': {'login': gate.REST_BOT, 'type': 'User'}}]),
                          'pending')
 
+    def test_all_observed_clean_suffixes_as_comments_and_reviews(self):
+        clean = self.signals['clean_comment']
+        receipt_line = clean['body'].splitlines()[2]
+        for line in self.signals['observed_clean_lines']:
+            with self.subTest(line=line):
+                for body in (line, clean['body'].replace(receipt_line, line, 1)):
+                    self.assertEqual(self.verdict(comments=[{**clean, 'body': body}]), 'success')
+                    review = {'state': 'COMMENTED', 'commit_id': HEAD, 'user': self.bot,
+                              'submitted_at': clean['created_at'], 'body': body}
+                    self.assertEqual(self.verdict(reviews=[review]), 'success')
+                reaction = self.signals['reaction']
+                later = {**clean, 'body': line, 'created_at': '2026-12-07T12:15:00Z',
+                         'updated_at': '2026-12-07T12:15:00Z'}
+                self.assertEqual(self.verdict(comments=[later], reactions=[reaction]), 'success')
+
+    def test_unknown_clean_text_is_pending_not_a_finding_or_an_approval(self):
+        clean = self.signals['clean_comment']
+        reaction = self.signals['reaction']
+        for body in ("Codex Review: Didn't find any major issues. Unrecognized suffix!",
+                     'LGTM\n\nUnrecognized extra text',
+                     clean['body'] + '\n\nUnrecognized extra text'):
+            with self.subTest(body=body):
+                self.assertEqual(gate.body_signal(body, HEAD), 'unknown')
+                old = {**clean, 'body': body}
+                later = {**old, 'updated_at': '2026-12-07T12:15:00Z'}
+                self.assertEqual(self.verdict(comments=[old]), 'pending')
+                self.assertEqual(self.verdict(comments=[old], reactions=[reaction]), 'success')
+                self.assertEqual(self.verdict(comments=[later], reactions=[reaction]), 'pending')
+                review = {'state': 'COMMENTED', 'commit_id': HEAD, 'user': self.bot,
+                          'submitted_at': later['updated_at'], 'body': body}
+                self.assertEqual(self.verdict(reviews=[review], reactions=[reaction]), 'pending')
+                self.assertEqual(self.verdict(reviews=[{**review, 'state': 'CHANGES_REQUESTED'}],
+                                              reactions=[reaction]), 'failure')
+
     def test_review_submission_and_newer_findings_win(self):
         review = self.signals['findings_review']
         reaction = self.signals['reaction']

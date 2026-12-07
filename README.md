@@ -22,7 +22,7 @@
 | Codex 리뷰 상태 확인과 게이트 적용 | [Codex 게이트 운영 안내](docs/codex-gate.md) |
 | PR·이슈·프로젝트 운영 명령 | [운영 도구 안내](scripts/ops/README.md) |
 | 로컬 검증 | [테스트 모음](tests) |
-| 일반 에이전트 설정과 스킬 | [agent-skills](https://github.com/kapanet-dev/agent-skills) · [도구 목록](https://github.com/kapanet-dev/agent-skills/tree/main/tools) |
+| 에이전트 도구 0단계 설정과 범용 스킬 키트 | [agent-kit](https://github.com/kapanet-dev/agent-kit) · [도구 목록](https://github.com/kapanet-dev/agent-kit/tree/main/tools) |
 | KAPA 로드맵과 에픽 | [KAPA 프로젝트 보드](https://github.com/users/kapanet-dev/projects/1) · [이 저장소의 이슈](https://github.com/kapanet-dev/.github/issues) |
 
 ## 로컬 검증

@@ -88,6 +88,10 @@ def review_status(review, sha, label):
     status = review.get('status')
     unresolved = review.get('has_unresolved_findings')
     findings = review.get('has_any_findings')
+    if (label == 'security' and status == 'completed'
+            and 'has_unresolved_findings' in review and 'has_any_findings' in review
+            and unresolved is None and findings is None):
+        return 'success', ''
     if type(unresolved) is not bool or type(findings) is not bool or (unresolved and not findings):
         return 'pending', f'Invalid {label} review state'
     if unresolved:

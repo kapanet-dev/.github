@@ -99,6 +99,22 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(gate.evaluate(PR, [{**CLEAN, 'body': stale_security}])[0], 'pending')
         self.assertEqual(gate.evaluate(PR, [{**CLEAN, 'body': body.replace('"failed"', '"running"')}])[0], 'pending')
 
+    def test_security_null_findings_are_allowed_only_when_completed(self):
+        review = {'commit_sha': HEAD, 'status': 'completed',
+                  'has_any_findings': None, 'has_unresolved_findings': None}
+        self.assertEqual(gate.review_status(review, HEAD, 'security'), ('success', ''))
+        self.assertEqual(gate.review_status({**review, 'status': 'running'}, HEAD, 'security')[0], 'pending')
+        self.assertEqual(gate.review_status({**review, 'has_unresolved_findings': False}, HEAD, 'security'),
+                         ('pending', 'Invalid security review state'))
+        self.assertEqual(gate.review_status(review, HEAD, 'code'), ('pending', 'Invalid code review state'))
+        missing = {key: value for key, value in review.items() if key != 'has_any_findings'}
+        self.assertEqual(gate.review_status(missing, HEAD, 'security')[0], 'pending')
+        self.assertEqual(gate.review_status({**review, 'status': 'failed'}, HEAD, 'security')[0], 'pending')
+        self.assertEqual(gate.review_status({**review, 'has_any_findings': False,
+                                             'has_unresolved_findings': True}, HEAD, 'security')[0], 'pending')
+        self.assertEqual(gate.review_status({**review, 'status': 'failed', 'has_any_findings': False,
+                                             'has_unresolved_findings': False}, HEAD, 'security')[0], 'failure')
+
     def test_events_use_pr_number_not_event_sha(self):
         payload = {'pull_request': {'number': 17, 'head': {'sha': 'ignored'}}}
         self.assertEqual(gate.event_selection('pull_request_target', payload), (True, 17))

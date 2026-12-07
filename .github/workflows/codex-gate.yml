@@ -13,15 +13,15 @@ jobs:
     concurrency:
       group: codex-review-status-${{ github.repository }}
       cancel-in-progress: false
-    # PR-family events from forks and Dependabot can't write statuses. The
-    # default-branch comment/schedule/dispatch runs cover those PRs instead.
+    # Fork PRs are eligible: pull_request_target uses the base context, and
+    # this job never checks out or executes PR code. Dependabot PRs and events
+    # from Dependabot are left to the comment/schedule/dispatch fallback.
     if: >-
       ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
        github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request != null) ||
-      ((github.event_name == 'pull_request' || github.event_name == 'pull_request_review' ||
-        github.event_name == 'pull_request_review_comment') &&
-       github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.base.ref == github.event.repository.default_branch &&
        github.event.pull_request.user.login != 'dependabot[bot]' &&
        github.actor != 'dependabot[bot]')
     steps:

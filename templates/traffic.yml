@@ -9,6 +9,6 @@ permissions:
   contents: write
 jobs:
   count:
-    uses: kapanet-dev/.github/.github/workflows/traffic-count.yml@CENTRAL_SHA_PLACEHOLDER # reviewed central commit; bump explicitly
+    uses: kapanet-dev/.github/.github/workflows/traffic-count.yml@afaf1a379abb16e676446c992b86165f4ff0d0cb # reviewed central commit; bump explicitly
     secrets:
       TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}

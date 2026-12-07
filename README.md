@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
-# kapanet 공통 GitHub 설정
+# kapanet-dev 공통 GitHub 설정
 
-[![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet/.github/traffic/.traffic/badge-views.json)](https://github.com/kapanet/.github)
-[![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet/.github/traffic/.traffic/badge-clones.json)](https://github.com/kapanet/.github)
+[![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet-dev/.github/traffic/.traffic/badge-views.json)](https://github.com/kapanet-dev/.github)
+[![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet-dev/.github/traffic/.traffic/badge-clones.json)](https://github.com/kapanet-dev/.github)
 
 공개 저장소의 GitHub 조회수와 clone 수를 매일 보존하고 README 배지로 보여 주는 재사용 워크플로입니다. 외부 방문 추적 픽셀은 사용하지 않습니다. `visitors`는 README 이미지 조회수가 아니라 **GitHub 저장소 traffic views**입니다.
 
@@ -10,14 +10,14 @@
 
 ## 저장소 연결
 
-1. 이 저장소를 공개 `kapanet/.github`로 게시한 뒤, 조직의 각 공개 저장소에 아래 설정을 적용합니다. 기본 브랜치는 `main`이어야 합니다.
+1. 이 저장소를 공개 `kapanet-dev/.github`로 게시한 뒤, 개인 계정의 각 공개 저장소에 아래 설정을 적용합니다. 기본 브랜치는 `main`이어야 합니다.
 2. GitHub에서 fine-grained personal access token을 생성합니다.
-   - **Resource owner: kapanet**
+   - **Resource owner: kapanet-dev**
    - **Repository access: Only select repositories** → 집계할 저장소만 선택
    - **Repository permissions → Administration: Read-only**
-   - Metadata read는 GitHub가 자동 부여합니다. 별도의 Contents 쓰기, Actions 쓰기, 조직 관리 권한은 부여하지 않습니다.
-   - 토큰 소유 계정도 대상 저장소의 traffic을 볼 수 있는 관리자 접근 권한이 필요합니다. 조직 정책에 따른 승인과 만료/갱신을 확인합니다.
-3. 조직 **Settings → Secrets and variables → Actions → New organization secret**에 `TRAFFIC_TOKEN`으로 저장합니다. 접근 범위도 집계 대상 저장소로 제한합니다. 평문 토큰을 파일이나 로그에 넣지 않습니다.
+   - Metadata read는 GitHub가 자동 부여합니다. Contents 쓰기나 Actions 쓰기 권한은 부여하지 않습니다.
+   - 토큰 소유 계정도 대상 저장소의 traffic을 볼 수 있는 관리자 접근 권한이 필요합니다. 토큰의 만료일과 갱신 시점을 확인합니다.
+3. 집계할 각 저장소의 **Settings → Secrets and variables → Actions → New repository secret**에서 이름이 `TRAFFIC_TOKEN`인 저장소 secret을 만듭니다. 평문 토큰을 파일이나 로그에 넣지 않습니다.
 4. [templates/traffic.yml](templates/traffic.yml)을 각 저장소의 **main** 브랜치 `.github/workflows/traffic.yml`로 복사합니다. 예약 작업은 기본 브랜치에서만 실행됩니다. 매일 03:17 UTC (한국 12:17) 실행하며 `workflow_dispatch`로 즉시 실행할 수도 있습니다.
 5. [templates/badges.md](templates/badges.md)의 `<REPO>`를 저장소 이름으로 바꾸고 각 README에 넣습니다. raw URL과 Shields endpoint는 **공개 저장소에서만** 동작합니다. 첫 성공 실행 전에는 배지가 없거나 오류로 보일 수 있습니다.
 6. Actions의 읽기/쓰기 정책이 `contents: write`를 허용하고, `traffic`에 대한 보호 규칙/규칙 집합이 GITHUB_TOKEN의 정상 push를 허용하는지 확인합니다. 강제 push나 보호 규칙 우회는 하지 않습니다.
@@ -31,7 +31,7 @@ Traffic API(`/traffic/views?per=day`, `/traffic/clones?per=day`)는 Administrati
 - 충돌이 `.traffic/` 내부에만 있으면 counting branch(ours)의 데이터를 보존합니다. 그 외 충돌은 병합을 중단하고 실패합니다. main에서 원인을 정리한 뒤 재실행합니다. 집계 데이터는 main에서 편집하지 않습니다.
 - `.traffic/views.json`, `.traffic/clones.json`은 UTC 날짜별 `timestamp`, `count`, `uniques` 배열입니다. 같은 날짜는 각 수치의 최댓값을 사용하고, API 창 밖의 과거 날짜를 삭제하지 않습니다.
 - `.traffic/badge-views.json`, `.traffic/badge-clones.json`은 Shields endpoint JSON입니다. 예: `1.2k views / 300 daily uniques`. 두 배지는 각각 views/clones 누적 합계와 **일별 uniques 합계**를 나타냅니다.
-- 네 개의 데이터 파일만 stage하고 바뀐 때만 집계 commit을 만듭니다. 데이터가 그대로여도 새로운 main 병합은 push합니다. 작성자는 `antisocial-socialist` 및 GitHub noreply 주소입니다.
+- 네 개의 데이터 파일만 stage하고 바뀐 때만 집계 commit을 만듭니다. 데이터가 그대로여도 새로운 main 병합은 push합니다. 작성자는 `kapanet-dev` / `365847530+kapanet-dev@users.noreply.github.com`입니다.
 - 저장소별 concurrency로 동시 집계를 직렬화합니다. 외부 수동 push와 경합하면 일반 push가 실패하므로 재실행합니다. 과거 데이터는 강제로 덮어쓰지 않습니다.
 - 선택 입력은 `branch`(기본 `traffic`)와 `data-dir`(기본 `.traffic`)입니다. 바꾸면 배지 URL도 바꿉니다. 경로는 상대 디렉터리여야 하며 루트, `.git`, 상위 경로, symlink를 허용하지 않습니다. 운영 중 경로를 바꾸면 이전 이력의 수동 이전이 필요합니다.
 
@@ -69,9 +69,9 @@ GitHub는 공개 저장소에서 60일 동안 저장소 활동이 없으면 예�
 
 ## 위협 모델: `TRAFFIC_TOKEN`
 
-- `TRAFFIC_TOKEN`은 조직 secret입니다. 권한은 fine-grained **Administration: read-only** 하나뿐이고, traffic API 읽기에만 씁니다. contents·secrets·workflow 쓰기 권한은 없습니다.
+- `TRAFFIC_TOKEN`은 집계할 각 저장소에 등록하는 repository secret입니다. 권한은 fine-grained **Administration: read-only** 하나뿐이고, traffic API 읽기에만 씁니다. contents·secrets·workflow 쓰기 권한은 없습니다.
 - 브랜치에서 workflow를 바꿀 수 있는 쓰기 권한자는 `workflow_dispatch`를 쓰지 않아도 `on: push` workflow로 같은 secret에 접근할 수 있습니다. 따라서 트리거 제거는 경계가 아닙니다. 실제 경계는 다음 두 가지입니다.
-  1. 조직 저장소 쓰기 권한은 운영 계정 하나로 제한합니다.
+  1. 저장소 쓰기 권한은 운영 계정 하나로 제한합니다.
   2. 토큰 권한은 위와 같이 최소로 유지합니다.
 - 외부 기여자(fork PR)에게는 secret이 전달되지 않습니다. caller의 트리거는 `schedule`과 `workflow_dispatch`뿐입니다.
 - 쓰기 권한자가 늘면 secret 노출 위험도 커집니다. 그 경우 토큰을 저장소별 environment secret(배포 브랜치 `main` 한정)으로 옮기고, 재사용 워크플로 job에 `environment:`를 지정합니다.

@@ -15,7 +15,6 @@ GRAPHQL_BOT = 'chatgpt-codex-connector'
 DEPENDABOT = 'dependabot[bot]'
 SHA = re.compile(r'[0-9a-f]{40}')
 MARKER = re.compile(r'<!--\s*codex-review-state:v1\s+(.*?)\s*-->', re.DOTALL)
-PR_EVENTS = {'pull_request', 'pull_request_review', 'pull_request_review_comment'}
 THREAD_QUERY = '''
 query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
@@ -229,7 +228,7 @@ def event_selection(event, payload):
     if event == 'issue_comment':
         issue = payload['issue']
         return (True, number(issue['number'])) if issue.get('pull_request') else (False, None)
-    if event in PR_EVENTS:
+    if event == 'pull_request_target':
         return True, number(payload['pull_request']['number'])
     raise GateError('unsupported GitHub event')
 

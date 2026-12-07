@@ -3,14 +3,10 @@
 # Copy to .github/workflows/codex-gate.yml on the caller's default branch.
 name: Codex review gate
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened]
   issue_comment:
     types: [created, edited]
-  pull_request_review:
-    types: [submitted, edited, dismissed]
-  pull_request_review_comment:
-    types: [created, edited, deleted]
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:

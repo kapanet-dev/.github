@@ -22,6 +22,28 @@ FINDING = CASES['unresolved-finding-thread']['threads'][0]
 HEAD = PR['head']['sha']
 
 
+class WorkflowTests(unittest.TestCase):
+    def test_status_writing_caller_has_only_trusted_triggers(self):
+        lines = (ROOT / 'templates' / 'codex-gate.yml').read_text(encoding='utf-8').splitlines()
+        # CI has no YAML dependency. Match the canonical trigger block exactly
+        # so new events or a change in syntax require review.
+        self.assertEqual(lines.count('on:'), 1)
+        start, permissions, jobs = (lines.index(key) for key in ('on:', 'permissions:', 'jobs:'))
+        self.assertEqual(lines[start + 1:permissions], [
+            '  pull_request_target:',
+            '    types: [opened, synchronize, reopened]',
+            '  issue_comment:',
+            '    types: [created, edited]',
+            '  schedule:',
+            "    - cron: '7,37 * * * *'",
+            '  workflow_dispatch:',
+        ])
+        self.assertEqual(lines[permissions + 1:jobs], [
+            '  statuses: write',
+            '  pull-requests: read',
+        ])
+
+
 class RuleTests(unittest.TestCase):
     def test_cases(self):
         for item in CASES.values():
@@ -78,13 +100,18 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(gate.evaluate(PR, [{**CLEAN, 'body': body.replace('"failed"', '"running"')}])[0], 'pending')
 
     def test_events_use_pr_number_not_event_sha(self):
-        for event in gate.PR_EVENTS:
-            self.assertEqual(gate.event_selection(event, {'pull_request': {'number': 17}}), (True, 17))
+        payload = {'pull_request': {'number': 17, 'head': {'sha': 'ignored'}}}
+        self.assertEqual(gate.event_selection('pull_request_target', payload), (True, 17))
         self.assertEqual(gate.event_selection('schedule', {}), (True, None))
         self.assertEqual(gate.event_selection('workflow_dispatch', {}), (True, None))
         self.assertEqual(gate.event_selection('issue_comment', {'issue': {'number': 7}}), (False, None))
         issue = {'number': 7, 'pull_request': {'url': 'ignored'}}
         self.assertEqual(gate.event_selection('issue_comment', {'issue': issue}), (True, 7))
+
+    def test_untrusted_pr_events_are_rejected(self):
+        for event in ('pull_request', 'pull_request_review', 'pull_request_review_comment'):
+            with self.subTest(event=event), self.assertRaises(gate.GateError):
+                gate.event_selection(event, {'pull_request': {'number': 17}})
 
 
 class ApiTests(unittest.TestCase):
@@ -167,6 +194,22 @@ class RunTests(unittest.TestCase):
         self.api.comments.assert_called_once_with(17)
         self.assertEqual([(call.args[0], call.args[1][0]) for call in self.api.publish.call_args_list],
                          [(HEAD, 'pending'), ('a' * 40, 'success')])
+
+    def test_scheduled_sweep_reevaluates_all_heads_after_thread_resolution(self):
+        second_head = 'a' * 40
+        second_pr = {**PR, 'number': 19, 'head': {'sha': second_head}}
+        self.api.pulls.return_value = [PR, second_pr]
+        self.api.pull.side_effect = [PR, second_pr, PR, second_pr]
+        self.api.threads.side_effect = [[FINDING], [], [{**FINDING, 'isResolved': True}], []]
+        second_comment = {**CLEAN, 'body': CLEAN['body'].replace(HEAD, second_head)}
+        self.api.comments.side_effect = [[CLEAN], [second_comment]] * 2
+        should_run, selected = gate.event_selection('schedule', {})
+        self.assertTrue(should_run)
+        for _ in range(2):
+            self.assertEqual(gate.run(self.api, selected), 0)
+        self.assertEqual([(call.args[0], call.args[1][0]) for call in self.api.publish.call_args_list],
+                         [(HEAD, 'failure'), (second_head, 'success'),
+                          (HEAD, 'success'), (second_head, 'success')])
 
     def test_shared_head_cannot_be_unblocked_by_dependabot(self):
         dependency_pr = {**PR, 'number': 19, 'user': CASES['dependabot']['user']}

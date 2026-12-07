@@ -64,10 +64,13 @@ Traffic API(`/traffic/views?per=day`, `/traffic/clones?per=day`)는 Administrati
 
 ### 판정과 문제 해결
 
-- Codex 봇의 PR 일반 댓글 중 `codex-review-state` 표지가 있는 가장 최근 댓글(수정 시각, 동률이면 댓글 ID)을 사용합니다. 현재 head의 `code_review`가 `completed`이고 미해결 지적이 없어야 합니다. `security_review`가 있으면 같은 head에서 동일 조건을 충족해야 합니다. Codex가 시작한 리뷰 스레드는 이전 커밋의 것까지 모두 해결되어야 합니다. 예전 지적이 모두 해결되었다면 `has_any_findings: true` 자체는 차단하지 않습니다. 봇의 👍만으로는 통과하지 않습니다.
-- 상태가 누락·진행 중·다른 SHA이거나 지원하는 형식이 아니면 `pending`, 현재 리뷰가 실패했거나 미해결 Codex 지적이 있으면 `failure`입니다. Dependabot 작성 PR은 Codex만 면제되어 `success`이며 CI는 그대로 필수입니다. GitHub 상태는 PR별이 아니라 SHA별이므로 한 저장소의 열린 PR들이 동일 SHA를 공유하면 모두 통과해야 합니다.
+- Codex 봇의 PR 일반 댓글 중 `codex-review-state` 표지가 있는 가장 최근 댓글(수정 시각, 동률이면 댓글 ID)을 우선 사용합니다. 현재 head의 코드 검토가 `completed`이고 미해결 지적이 없어야 합니다. 보안 검토가 있으면 같은 head에서 완료되어야 하며, 두 지적 필드가 모두 명시적 `null`인 완료 상태도 인정합니다. `has_any_findings: true`만으로는 차단하지 않지만, Codex가 시작한 미해결 스레드는 이전 커밋의 것도 차단합니다.
+- 상태 댓글이 없거나 이전 head만 가리키는 경우, Codex의 PR 👍, 정해진 형식의 무지적 코드 리뷰 댓글(`LGTM`, `Didn't find any major issues` 등), 또는 현재 SHA의 동등한 GitHub 리뷰를 사용할 수 있습니다. 신호는 PR 생성과 현재 head 브랜치의 최신 갱신 **둘 다보다 엄격히 늦어야** 합니다. 리뷰의 `commit_id`나 리뷰 영수증의 커밋 표기가 있으면 현재 head와도 일치해야 합니다. 보안 무지적 영수증 단독, 댓글에 붙은 반응, 사람의 👍은 승인으로 보지 않습니다.
+- 현재 head의 진행 중·실패·잘못된 상태를 대체 신호로 덮지 않습니다. 승인과 동시 또는 이후의 Codex 👀는 `pending`, 지적은 `failure`입니다. 알 수 없는 봇 보고도 승인으로 보지 않으며, 최신 head 갱신 시각을 확인할 수 없으면 시간 기반 신호는 통과시키지 않습니다. Dependabot의 Codex 검토 면제와 공유 SHA에서 열린 PR 모두 통과 조건은 유지합니다.
+- 데이터 출처: 기존 `pull-requests: read` 토큰으로 `GET /repos/{owner}/{repo}/issues/{number}/comments` (무지적 댓글은 `created_at`, 상태·지적의 최신성은 `updated_at`), 같은 PR의 `/issues/{number}/reactions` (`created_at`), `/pulls/{number}/reviews` (`commit_id`, `submitted_at`), GraphQL `reviewThreads` (해결 여부)를 읽습니다. 반응 API가 Codex 계정을 `type: User`로 내려주는 경우에는 정확한 봇 로그인과 공개 프로필에서 확인한 고정 계정 ID `199175422`가 모두 일치해야 합니다.
+- 시간 기반 신호가 있을 때만 head 저장소(포크면 포크)의 공개 REST `GET /repos/{owner}/{repo}/activity?ref=refs/heads/<branch>&direction=desc&per_page=1`을 **토큰 없이** 읽습니다. 정확한 브랜치의 최신 항목이 현재 SHA를 `after`로 가리킬 때에만 GitHub의 `timestamp`를 사용합니다. 로컬에서 설정할 수 있는 git author/committer 날짜나 일반 PR `updated_at`은 push의 증거가 아닙니다. 공개 activity가 누락되거나 제한되면 SHA가 명시된 상태 댓글이 필요합니다. GitHub 조회·상태 게시가 원자적이지 않으므로 실제 저장소와 기존 권한으로 파일럿을 확인한 후 caller SHA를 갱신합니다.
 - 기본 브랜치를 대상으로 하는 PR의 열기·새 커밋·다시 열기는 `pull_request_target`으로, PR 일반 댓글의 생성·수정은 `issue_comment`로 처리합니다. `pull_request_target`은 PR 브랜치가 아닌 기본 브랜치의 워크플로를 사용합니다. Fork PR에도 상태 쓰기 권한이 부여될 수 있지만, PR 코드를 받거나 실행하지 않으므로 평가합니다. Dependabot이 작성하거나 트리거한 PR 이벤트는 건너뛰고 댓글·예약·수동 실행에서 확인합니다.
-- 리뷰·인라인 댓글·스레드 해결 이벤트로는 실행하지 않습니다. 매시 07분과 37분(UTC)의 예약 실행과 기본 브랜치에서의 수동 실행은 열린 PR 전체를 다시 평가합니다. 스레드 해결은 다음 예약 실행에 반영됩니다(30분 간격이며 GitHub 예약 지연은 별도). 예약 실행이 지연되거나 비활성화되면 기본 브랜치에서 수동 실행합니다.
+- 리뷰·인라인 댓글·스레드 해결·반응 이벤트로는 실행하지 않습니다. 매시 07분과 37분(UTC)의 예약 실행과 기본 브랜치에서의 수동 실행은 열린 PR 전체를 다시 평가합니다. 스레드 해결과 댓글을 남기지 않은 반응은 다음 예약 실행에 반영됩니다(30분 간격이며 GitHub 예약 지연은 별도). 예약 실행이 지연되거나 비활성화되면 기본 브랜치에서 수동 실행합니다.
 - API 조회 오류는 해당 SHA에 `pending`을 쓰려고 시도하고 실행 로그에 실패를 남깁니다. API 장애로 쓰기까지 실패하거나, 이미 통과한 동일 SHA에 새 지적이 생겼는데 아직 다음 평가가 실행되지 않았다면 예전 `success`가 남을 수 있습니다. 상태 갱신과 GitHub 병합은 원자적이지 않습니다. 이상이 확인되면 자동 병합을 끄고, 재평가로 상태가 바로잡힐 때까지 기다립니다. 이전 SHA의 `success`는 새 커밋에 적용되지 않습니다.
 - GitHub Actions 출처 고정은 워크플로 파일까지 고정하지 않습니다. 동일 저장소에서 워크플로를 편집·실행할 수 있는 쓰기 권한자는 신뢰 경계 안에 두고, `statuses: write`를 가진 다른 워크플로에는 `codex-review` 이름을 사용하지 않습니다. 문제가 생기면 필수 상태부터 제거하지 말고 자동 병합을 중지한 뒤 중앙 코드와 caller SHA를 수정·검증합니다.
 
@@ -79,7 +82,7 @@ Python 3.12 이상, 외부 패키지나 네트워크 없이 실행합니다.
 python -I -B -m unittest discover -s tests -v
 ```
 
-테스트는 합성 API 응답 및 임시 로컬 git 저장소만 사용합니다. 트래픽 집계와 분기/병합/충돌 정책, Codex 판정과 API 페이지 순회·오류·head 변경을 검사합니다. CI는 Python 3.12에서 같은 테스트를 실행하며 secret을 사용하지 않습니다.
+테스트는 합성·익명화된 공개 API 응답과 임시 로컬 git 저장소만 사용합니다. 트래픽 집계와 분기/병합/충돌 정책, Codex 판정과 API 페이지 순회·오류·head 변경을 검사합니다. CI는 Python 3.12에서 같은 테스트를 실행하며 secret을 사용하지 않습니다.
 
 ## 라이선스
 

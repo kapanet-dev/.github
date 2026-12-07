@@ -1,20 +1,31 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Publish the Codex review gate for current PR heads using GitHub.com APIs."""
+from datetime import datetime
 import json
 import os
 from pathlib import Path
 import re
 import sys
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 CONTEXT = 'codex-review'
 REST_BOT = 'chatgpt-codex-connector[bot]'
+REST_BOT_ID = 199175422
 GRAPHQL_BOT = 'chatgpt-codex-connector'
 DEPENDABOT = 'dependabot[bot]'
 SHA = re.compile(r'[0-9a-f]{40}')
 MARKER = re.compile(r'<!--\s*codex-review-state:v1\s+(.*?)\s*-->', re.DOTALL)
+RECEIPT = '<!-- codex-review-receipt:v1 -->'
+REVIEWED_COMMIT = re.compile(r'^\*\*Reviewed commit:\*\* `([0-9a-f]{7,40})`\s*$', re.MULTILINE)
+CLEAN_TEXT = re.compile(
+    r"(?:Codex Review: )?(?:Didn['’]t find any major issues\.|LGTM[.!]?)(?: "
+    r":(?:\+1|rocket|tada):|Already looking forward to the next diff\.|Another round soon, please!|"
+    r"Can['’]t wait for the next one!|Chef['’]s kiss\.|Hooray!|Keep it up!|Keep them coming!|"
+    r"More of your lovely PRs please\.|Nice work!|Swish!|You['’]re on a roll\.)?", re.IGNORECASE)
+SECURITY_CLEAN = 'Security review completed. No security issues were found in this pull request.'
 THREAD_QUERY = '''
 query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
@@ -51,20 +62,29 @@ def head_sha(pr):
     return sha
 
 
+def is_codex(user):
+    return bool(user and user.get('login') == REST_BOT and user.get('type') == 'Bot')
+
+
+def reaction_is_codex(user):
+    # GitHub's reactions endpoint also serializes this Bot as type User.
+    # That representation must match the verified immutable GitHub account ID.
+    return is_codex(user) or bool(user and user.get('login') == REST_BOT
+                                  and user.get('type') == 'User' and user.get('id') == REST_BOT_ID)
+
+
+def state_comment(comments):
+    candidates = (c for c in comments if is_codex(c.get('user')) and 'codex-review-state' in c['body'])
+    return max(candidates, key=lambda c: (c['updated_at'], c['id']), default=None)
+
+
 def latest_state(comments):
-    candidates = []
-    for comment in comments:
-        author = comment.get('user')
-        if not author or author['login'] != REST_BOT or author['type'] != 'Bot':
-            continue
-        body = comment['body']
-        if 'codex-review-state' in body:
-            candidates.append((comment['updated_at'], comment['id'], body))
-    if not candidates:
-        return None
-    # REST returns comments by ID, not by edit time. Never fall back to an
-    # older clean marker when the newest candidate is malformed or unknown.
-    body = max(candidates, key=lambda item: item[:2])[2]
+    comment = state_comment(comments)
+    return parse_state(comment['body']) if comment is not None else None
+
+
+def parse_state(body):
+    # Never fall back to an older marker when the newest is malformed or unknown.
     matches = MARKER.findall(body)
     if len(matches) != 1 or body.count('codex-review-state') != 1:
         return None
@@ -122,23 +142,177 @@ def thread_status(threads):
     return 'success', ''
 
 
-def evaluate(pr, comments=(), threads=()):
-    if pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot':
-        return 'success', 'Dependabot: Codex review not required'
-    sha = head_sha(pr)
-    checks = [thread_status(threads)]
-    state = latest_state(comments)
+def timestamp(value):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z', value):
+        raise GateError('missing or invalid GitHub timestamp')
+    return datetime.fromisoformat(value)
+
+
+def state_decision(comments, sha):
+    """Return the legacy state verdict, its evidence time, and fallback eligibility."""
+    marker = state_comment(comments)
+    pending = ('pending', 'Waiting for valid Codex review state')
+    if marker is None:
+        return pending, None, True
+    state = parse_state(marker['body'])
     if state is None:
-        checks.append(('pending', 'Waiting for valid Codex review state'))
-    else:
-        checks.append(review_status(state.get('code_review'), sha, 'code'))
-        if 'security_review' in state:
-            checks.append(review_status(state['security_review'], sha, 'security'))
+        return pending, None, False
+    code = state.get('code_review')
+    security = state.get('security_review')
+    code_check = review_status(code, sha, 'code')
+    checks = [code_check]
+    if 'security_review' in state:
+        checks.append(review_status(security, sha, 'security'))
     for blocking in ('failure', 'pending'):
         for result in checks:
             if result[0] == blocking:
-                return result
-    return 'success', 'Codex review complete; no unresolved findings'
+                # Only a recognizable state for a different code head can be
+                # superseded. An explicit current or unknown security state cannot.
+                old_code = code.get('commit_sha') if isinstance(code, dict) else None
+                old_security = security.get('commit_sha') if isinstance(security, dict) else None
+                security_ok = (len(checks) == 1 or checks[1][0] == 'success'
+                               or (isinstance(old_security, str) and SHA.fullmatch(old_security)
+                                   and old_security != sha))
+                fallback = (blocking == 'pending' and isinstance(old_code, str)
+                            and SHA.fullmatch(old_code) and old_code != sha and security_ok)
+                return result, None, fallback
+    return ('success', 'Codex review complete; no unresolved findings'), timestamp(marker['updated_at']), False
+
+
+def body_signal(body, sha):
+    """Classify structured clean code/security receipts or standalone clean text."""
+    body = body.strip()
+    if not body:
+        return 'empty'
+    if body.startswith(RECEIPT):
+        lines = body.removeprefix(RECEIPT).strip().splitlines()
+        commits = REVIEWED_COMMIT.findall(body)
+        claims_clean = bool(lines and CLEAN_TEXT.fullmatch(lines[0]))
+        security_clean = bool(lines and 'Codex Security Review' in lines[0]
+                              and SECURITY_CLEAN in lines)
+        if claims_clean or security_clean:
+            if len(commits) != 1:
+                return 'finding'  # An incomplete receipt must not unblock approval.
+            if security_clean or not sha.startswith(commits[0]):
+                return 'neutral'
+            # The clean code receipt has exactly a summary and commit, then
+            # optional standard help. Do not ignore unexpected report text.
+            content = [line for line in lines[1:] if line.strip()]
+            tail = content[1:]
+            if (not content or not REVIEWED_COMMIT.fullmatch(content[0])
+                    or (tail and (not tail[0].startswith('<details> <summary>')
+                                  or 'About Codex in GitHub' not in tail[0]
+                                  or tail[-1] != '</details>'))):
+                return 'finding'
+            return 'approval'
+    elif CLEAN_TEXT.fullmatch(body):
+        return 'approval'
+    # Do not infer approval from a substring of a longer findings report.
+    return 'finding'
+
+
+def extra_signals(sha, comments, reactions, reviews):
+    approvals, blockers = [], []
+    for reaction in reactions:
+        if not reaction_is_codex(reaction.get('user')):
+            continue
+        if reaction['content'] == '+1':
+            approvals.append((timestamp(reaction['created_at']), 'PR reaction'))
+        elif reaction['content'] == 'eyes':
+            blockers.append((timestamp(reaction['created_at']), 'pending'))
+    for comment in comments:
+        if not is_codex(comment.get('user')) or 'codex-review-state' in comment['body']:
+            continue
+        signal = body_signal(comment['body'], sha)
+        if signal == 'approval':
+            # An edit after a push must not make an older approval current.
+            approvals.append((timestamp(comment['created_at']), 'PR comment'))
+        elif signal == 'finding':
+            blockers.append((timestamp(comment['updated_at']), 'failure'))
+    for review in reviews:
+        if not is_codex(review.get('user')) or review['state'] == 'DISMISSED':
+            continue
+        state = review['state']
+        if state == 'PENDING':
+            if not review.get('commit_id') or review['commit_id'] == sha:
+                blockers.append((None, 'pending'))
+            continue
+        signal = body_signal(review.get('body') or '', sha)
+        if state == 'CHANGES_REQUESTED' or signal == 'finding':
+            blockers.append((timestamp(review['submitted_at']), 'failure'))
+        elif state in ('APPROVED', 'COMMENTED') and review.get('commit_id') == sha and (
+                signal == 'approval' or (state == 'APPROVED' and signal == 'empty')):
+            approvals.append((timestamp(review['submitted_at']), 'PR review'))
+        elif state not in ('APPROVED', 'COMMENTED') or signal == 'empty':
+            # A blank COMMENTED review may be a batch of inline suggestions.
+            blockers.append((timestamp(review['submitted_at']), 'failure'))
+    return approvals, blockers
+
+
+def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=None):
+    comments = tuple(comments)
+    if pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot':
+        return 'success', 'Dependabot: Codex review not required'
+    sha = head_sha(pr)
+    thread = thread_status(threads)
+    state, approved_at, fallback = state_decision(comments, sha)
+    if thread[0] == 'failure' or state[0] == 'failure':
+        return thread if thread[0] == 'failure' else state
+    if thread[0] != 'success':
+        return thread
+    if not fallback and approved_at is None:
+        return state
+
+    approvals, blockers = extra_signals(sha, comments, reactions, reviews)
+    result = state
+    if head_at is not None:
+        # Do not accept an approval from before the PR was opened, including
+        # on a pre-existing branch. Strictly newer handles same-second races.
+        floor = max(head_at, timestamp(pr['created_at']))
+        for at, source in sorted(approvals, reverse=True):
+            if at > floor and (approved_at is None or at > approved_at):
+                approved_at = at
+                result = 'success', f'Codex approval on current head ({source})'
+                break
+    if fallback and approved_at is not None:
+        marker = state_comment(comments)
+        if marker is not None:
+            old_state = parse_state(marker['body'])
+            for kind in ('code_review', 'security_review'):
+                report = old_state.get(kind)
+                if isinstance(report, dict):
+                    at = timestamp(marker['updated_at'])
+                    if report.get('has_unresolved_findings') is True or report.get('status') == 'failed':
+                        blockers.append((at, 'failure'))
+                    elif report.get('status') != 'completed':
+                        blockers.append((at, 'pending'))
+    if approved_at is None:
+        # Even without a verified head time, known current-head findings are
+        # handled above by state/threads. Unbound signals cannot prove success.
+        return result
+    newer = {status for at, status in blockers if at is None or at >= approved_at}
+    if 'failure' in newer:
+        return 'failure', 'Newer or simultaneous Codex findings or unrecognized review'
+    if 'pending' in newer:
+        return 'pending', 'Codex review is still running'
+    return result
+
+
+def inspect_pr(api, pr):
+    if pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot':
+        return evaluate(pr)
+    n, sha = number(pr['number']), head_sha(pr)
+    comments, threads = tuple(api.comments(n)), tuple(api.threads(n))
+    state, _, fallback = state_decision(comments, sha)
+    if thread_status(threads)[0] != 'success' or (state[0] != 'success' and not fallback):
+        return evaluate(pr, comments, threads)
+    reactions, reviews = tuple(api.reactions(n)), tuple(api.reviews(n))
+    head_at = None
+    if fallback:
+        approvals, _ = extra_signals(sha, comments, reactions, reviews)
+        if approvals:
+            head_at = api.head_activity_at(pr)
+    return evaluate(pr, comments, threads, reactions=reactions, reviews=reviews, head_at=head_at)
 
 
 class GitHub:
@@ -153,14 +327,15 @@ class GitHub:
         self.token = token
         self.opener = build_opener(NoRedirect())
 
-    def request(self, path, payload=None):
+    def request(self, path, payload=None, *, authenticated=True):
         request = Request('https://api.github.com' + path,
                           data=None if payload is None else json.dumps(payload).encode('utf-8'),
-                          headers={'Authorization': f'Bearer {self.token}',
-                                   'Accept': 'application/vnd.github+json',
+                          headers={'Accept': 'application/vnd.github+json',
                                    'Content-Type': 'application/json',
                                    'X-GitHub-Api-Version': '2022-11-28',
                                    'User-Agent': 'kapanet-codex-review-gate'})
+        if authenticated:
+            request.add_header('Authorization', f'Bearer {self.token}')
         try:
             with self.opener.open(request, timeout=15) as response:
                 return json.load(response), response.headers.get('Link', '')
@@ -189,6 +364,30 @@ class GitHub:
 
     def comments(self, pr_number):
         return self.pages(f'{self.root}/issues/{number(pr_number)}/comments')
+
+    def reactions(self, pr_number):
+        return self.pages(f'{self.root}/issues/{number(pr_number)}/reactions')
+
+    def reviews(self, pr_number):
+        return self.pages(f'{self.root}/pulls/{number(pr_number)}/reviews')
+
+    def head_activity_at(self, pr):
+        head = pr['head']
+        repo = (head.get('repo') or {}).get('full_name')
+        branch = head.get('ref')
+        if (not isinstance(repo, str) or not re.fullmatch(r'[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+', repo)
+                or repo.split('/')[1] in ('.', '..') or not isinstance(branch, str) or not branch):
+            return None
+        ref = 'refs/heads/' + branch
+        query = urlencode({'ref': ref, 'direction': 'desc', 'per_page': 1})
+        # Anonymous public contents access, including on forks. The latest
+        # mutation must end at this SHA; never hunt for an older matching push.
+        rows, _ = self.request(f'/repos/{repo}/activity?{query}', authenticated=False)
+        if not isinstance(rows, list) or len(rows) > 1:
+            raise GateError('invalid GitHub activity page')
+        if rows and rows[0]['ref'] == ref and rows[0]['after'] == head_sha(pr):
+            return timestamp(rows[0]['timestamp'])
+        return None
 
     def threads(self, pr_number):
         variables = {'owner': self.owner, 'repo': self.name, 'number': number(pr_number), 'cursor': None}
@@ -252,9 +451,7 @@ def run(api, selected):
         active = []
         for pr_number, pr in group.items():
             try:
-                dependency_bot = pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot'
-                result = (evaluate(pr) if dependency_bot else
-                          evaluate(pr, tuple(api.comments(pr_number)), tuple(api.threads(pr_number))))
+                result = inspect_pr(api, pr)
                 current = api.pull(pr_number)
                 if current['state'] != 'open' or head_sha(current) != sha:
                     continue  # Never post a result for this PR's old head.

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-only
+blank_issues_enabled: true
+contact_links:
+- name: 질문·사용 문의 (Q&A)
+  url: https://github.com/kapanet-dev/.github/discussions/categories/q-a
+  about: 기존 질문을 검색한 뒤 Q&A 토론에 질문을 남겨 주세요.
+- name: KAPA 로드맵
+  url: https://github.com/users/kapanet-dev/projects/1
+  about: 작업을 제안하기 전에 관련 마일스톤과 진행 중인 이슈를 확인해 주세요.

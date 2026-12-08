@@ -21,6 +21,7 @@
 | 찾는 내용 | 위치 |
 | --- | --- |
 | 저장소 공통 기여 양식과 정책 | [이슈](.github/ISSUE_TEMPLATE) · [토론](.github/DISCUSSION_TEMPLATE) · [기여](CONTRIBUTING.md) · [보안](SECURITY.md) · [PR](PULL_REQUEST_TEMPLATE.md) |
+| 작업 전 확인할 계정 공통 규칙 | [데이터 라이선스·병합·배포 체크리스트](CONVENTIONS.md) |
 | 계정 소개 | [프로필 README](profile/README.md) |
 | 공개 저장소 트래픽 집계 연결과 배지 | [트래픽 운영 안내](docs/traffic.md) |
 | Codex 리뷰 상태 확인과 게이트 적용 | [Codex 게이트 운영 안내](docs/codex-gate.md) |
@@ -39,4 +40,4 @@ python -I -B -m unittest discover -s tests -v
 
 ## 라이선스
 
-[GNU GPL version 3 only](LICENSE), SPDX `GPL-3.0-only`. 각 소스 파일의 SPDX 헤더가 적용 버전을 명시합니다.
+[GNU GPL version 3 only](LICENSE), SPDX `GPL-3.0-only`. 새 [공통 작업 규칙 문서](CONVENTIONS.md)는 AGPL-3.0-only입니다. 각 파일의 SPDX 헤더를 확인하세요.

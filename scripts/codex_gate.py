@@ -18,6 +18,7 @@ GRAPHQL_BOT = 'chatgpt-codex-connector'
 DEPENDABOT = 'dependabot[bot]'
 SHA = re.compile(r'[0-9a-f]{40}')
 MARKER = re.compile(r'<!--\s*codex-review-state:v1\s+(.*?)\s*-->', re.DOTALL)
+SECURITY_MARKER = re.compile(r'<!--\s*codex-security-review:v1\s+(.*?)\s*-->', re.DOTALL)
 RECEIPT = '<!-- codex-review-receipt:v1 -->'
 REVIEWED_COMMIT = re.compile(r'^\*\*Reviewed commit:\*\* `([0-9a-f]{7,40})`\s*$', re.MULTILINE)
 CLEAN_PREFIX = r"(?:Codex Review: )?(?:Didn['’]t find any major issues\.|LGTM\b[.!]?)"
@@ -146,7 +147,26 @@ def timestamp(value):
     return datetime.fromisoformat(value)
 
 
-def state_decision(comments, sha):
+def security_marker_valid(body, sha, repo, pr_number):
+    matches = SECURITY_MARKER.findall(body)
+    if len(matches) != 1 or body.count('codex-security-review') != 1:
+        return False
+    try:
+        marker = json.loads(matches[0], object_pairs_hook=unique_object)
+    except ValueError:
+        return False
+    keys = {'blockingSeverityThreshold', 'headSha', 'mergeGateEnabled',
+            'pullRequestNumber', 'repository', 'status'}
+    return (isinstance(marker, dict) and set(marker) == keys
+            and isinstance(marker['blockingSeverityThreshold'], str)
+            and type(marker['mergeGateEnabled']) is bool
+            and type(marker['pullRequestNumber']) is int
+            and marker['pullRequestNumber'] == pr_number
+            and isinstance(repo, str) and marker['repository'] == repo
+            and marker['headSha'] == sha and marker['status'] == 'completed')
+
+
+def state_decision(comments, sha, repo=None, pr_number=None):
     """Return the legacy state verdict, its evidence time, and fallback eligibility."""
     marker = state_comment(comments)
     pending = ('pending', 'Waiting for valid Codex review state')
@@ -155,8 +175,24 @@ def state_decision(comments, sha):
     state = parse_state(marker['body'])
     if state is None:
         return pending, None, False
-    checks = [review_status(state.get('code_review'), sha, 'code'),
-              review_status(state.get('security_review'), sha, 'security')]
+    security = state.get('security_review')
+    security_result = review_status(security, sha, 'security')
+    if isinstance(security, dict) and security.get('commit_sha') == sha:
+        findings = security.get('has_any_findings', 'missing')
+        unresolved = security.get('has_unresolved_findings', 'missing')
+        clean_flags = (findings is None and unresolved is None) or (findings is False and unresolved is False)
+        if not clean_flags and security_result[0] == 'success':
+            security_result = ('pending', 'Invalid security review state')
+        if clean_flags and security.get('status') == 'completed':
+            has_marker = 'codex-security-review' in marker['body']
+            valid_marker = security_marker_valid(marker['body'], sha, repo, pr_number)
+            receipt = any(is_codex(c.get('user')) and security_receipt_on_head(c.get('body', ''), sha)
+                          for c in comments)
+            if (valid_marker or (not has_marker and receipt)):
+                security_result = ('success', '')
+            else:
+                security_result = ('pending', 'Invalid security review evidence')
+    checks = [review_status(state.get('code_review'), sha, 'code'), security_result]
     for blocking in ('failure', 'pending'):
         for result in checks:
             if result[0] == blocking:
@@ -262,7 +298,8 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
         return 'success', 'Dependabot: Codex review not required'
     sha = head_sha(pr)
     thread = thread_status(threads)
-    state, approved_at, fallback = state_decision(comments, sha)
+    repo = (pr.get('base', {}).get('repo') or {}).get('full_name')
+    state, approved_at, fallback = state_decision(comments, sha, repo, number(pr['number']))
     if thread[0] == 'failure' or state[0] == 'failure':
         return thread if thread[0] == 'failure' else state
     if thread[0] != 'success':
@@ -317,7 +354,8 @@ def inspect_pr(api, pr):
         return evaluate(pr)
     n, sha = number(pr['number']), head_sha(pr)
     comments, threads = tuple(api.comments(n)), tuple(api.threads(n))
-    state, _, fallback = state_decision(comments, sha)
+    repo = (pr.get('base', {}).get('repo') or {}).get('full_name')
+    state, _, fallback = state_decision(comments, sha, repo, n)
     if thread_status(threads)[0] != 'success' or (state[0] != 'success' and not fallback):
         return evaluate(pr, comments, threads)
     reactions, reviews = tuple(api.reactions(n)), tuple(api.reviews(n))

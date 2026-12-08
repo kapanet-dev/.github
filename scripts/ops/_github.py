@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Shared, GitHub.com-only CLI transport for the operator tools."""
 import argparse
 import json

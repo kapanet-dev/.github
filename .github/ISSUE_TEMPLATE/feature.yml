@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 name: 기능 제안
 description: 해결할 문제와 구체적인 기능 개선을 제안합니다.
 labels: ["type:task"]

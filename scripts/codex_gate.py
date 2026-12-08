@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Publish the Codex review gate for current PR heads using GitHub.com APIs."""
 from datetime import datetime
 import json

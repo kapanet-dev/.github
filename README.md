@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # kapanet-dev 공통 GitHub 설정
 
 > **비공식 프로젝트입니다.** 한국산업인력공단(Q-Net), 국토교통부, 한국감정평가사협회와 무관하며, 이들 기관의 승인·후원을 받지 않았습니다. 공식 정답·법령 해석·감정평가 결과를 보증하지 않으니 중요한 판단은 원문과 공식 자료로 확인하세요.
@@ -39,4 +39,6 @@ python -I -B -m unittest discover -s tests -v
 
 ## 라이선스
 
-[GNU GPL version 3 only](LICENSE), SPDX `GPL-3.0-only`. 각 소스 파일의 SPDX 헤더가 적용 버전을 명시합니다.
+[GNU AGPL version 3 only](LICENSE), SPDX `AGPL-3.0-only`. 각 소스 파일의 SPDX 헤더가 적용 버전을 명시합니다.
+
+이전 릴리스와 커밋은 계속 GPL-3.0-only로 이용할 수 있습니다.

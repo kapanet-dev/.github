@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 ## 요약
 <!-- 무엇을 왜 바꾸는지 적어 주세요. -->
 

@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # 보안 정책
 
 취약점이나 비밀값 노출은 영향받는 저장소의 GitHub **Security → Advisories → Report a vulnerability**에서 비공개로 제보해 주세요. 버튼이 보이지 않으면 공개 이슈에는 비공개 제보 기능 활성화 요청만 남겨 주세요. 취약점 상세 내용은 공개 이슈·PR·댓글에 적지 마세요.

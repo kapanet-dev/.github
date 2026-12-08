@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Resolve Codex threads after fixes are pushed, then request a new review."""
 from _github import GitHub, entry, is_codex, parser, positive
 

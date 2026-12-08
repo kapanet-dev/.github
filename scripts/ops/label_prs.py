@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Add rule-based labels and milestones to open PRs (never remove either)."""
 import re
 

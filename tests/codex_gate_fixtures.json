@@ -2,43 +2,115 @@
   "pr": {
     "number": 17,
     "state": "open",
-    "head": {"sha": "0123456789abcdef0123456789abcdef01234567"},
-    "user": {"login": "contributor", "type": "User"}
+    "head": {
+      "sha": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "user": {
+      "login": "contributor",
+      "type": "User"
+    }
   },
   "cases": [
     {
       "name": "completed-clean",
-      "comments": [{"id": 51, "updated_at": "2026-12-07T12:00:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "Review finished.\n\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
+      "comments": [
+        {
+          "id": 51,
+          "updated_at": "2026-12-07T12:00:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "Review finished.\n\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"status\":\"completed\",\"has_any_findings\":false,\"has_unresolved_findings\":false}} -->"
+        }
+      ],
       "threads": [],
       "expected": "success"
     },
     {
       "name": "running",
-      "comments": [{"id": 52, "updated_at": "2026-12-07T12:10:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"running\"}} -->"}],
+      "comments": [
+        {
+          "id": 52,
+          "updated_at": "2026-12-07T12:10:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"running\"}} -->"
+        }
+      ],
       "threads": [],
       "expected": "pending"
     },
     {
       "name": "stale-commit-sha",
-      "comments": [{"id": 53, "updated_at": "2026-12-07T12:15:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"abcdef0123456789abcdef0123456789abcdef01\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
+      "comments": [
+        {
+          "id": 53,
+          "updated_at": "2026-12-07T12:15:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"abcdef0123456789abcdef0123456789abcdef01\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"
+        }
+      ],
       "threads": [],
       "expected": "pending"
     },
     {
       "name": "unresolved-finding-thread",
-      "comments": [{"id": 54, "updated_at": "2026-12-07T12:20:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":true,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
-      "threads": [{"isResolved": false, "comments": {"nodes": [{"author": {"login": "chatgpt-codex-connector", "__typename": "Bot"}}]}}],
+      "comments": [
+        {
+          "id": 54,
+          "updated_at": "2026-12-07T12:20:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":true,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"status\":\"completed\",\"has_any_findings\":false,\"has_unresolved_findings\":false}} -->"
+        }
+      ],
+      "threads": [
+        {
+          "isResolved": false,
+          "comments": {
+            "nodes": [
+              {
+                "author": {
+                  "login": "chatgpt-codex-connector",
+                  "__typename": "Bot"
+                }
+              }
+            ]
+          }
+        }
+      ],
       "expected": "failure"
     },
     {
       "name": "security-review-failed",
-      "comments": [{"id": 55, "updated_at": "2026-12-07T12:25:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"failed\"}} -->"}],
+      "comments": [
+        {
+          "id": 55,
+          "updated_at": "2026-12-07T12:25:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"failed\"}} -->"
+        }
+      ],
       "threads": [],
       "expected": "failure"
     },
     {
       "name": "dependabot",
-      "user": {"login": "dependabot[bot]", "type": "Bot"},
+      "user": {
+        "login": "dependabot[bot]",
+        "type": "Bot"
+      },
       "comments": [],
       "threads": [],
       "expected": "success"
@@ -69,7 +141,8 @@
       "Codex Review: Didn't find any major issues. More of your lovely PRs please.",
       "Codex Review: Didn't find any major issues. Nice work!",
       "Codex Review: Didn't find any major issues. Swish!",
-      "Codex Review: Didn't find any major issues. You're on a roll."
+      "Codex Review: Didn't find any major issues. You're on a roll.",
+      "Codex Review: Didn't find any major issues. Bravo."
     ],
     "clean_comment": {
       "user": {

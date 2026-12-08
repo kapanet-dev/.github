@@ -7,6 +7,8 @@
 
 감정평가 학습과 실무를 위한 공개 자료·도구를 만듭니다.
 
+[기여·데이터 이용을 위한 공통 규칙](https://github.com/kapanet-dev/.github/blob/main/CONVENTIONS.md)
+
 ## 공개 저장소
 
 - [.github](https://github.com/kapanet-dev/.github) — 공통 기여 안내, 프로필과 재사용 워크플로.

@@ -26,7 +26,7 @@ CLEAN_TEXT = re.compile(
     CLEAN_PREFIX + r"(?: (?:"
     r":(?:\+1|rocket|tada):|Already looking forward to the next diff\.|Another round soon, please!|"
     r"Can['’]t wait for the next one!|Chef['’]s kiss\.|Hooray!|Keep it up!|Keep them coming!|"
-    r"More of your lovely PRs please\.|Nice work!|Swish!|You['’]re on a roll\.))?", re.IGNORECASE)
+    r"More of your lovely PRs please\.|Bravo\.|Nice work!|Swish!|You['’]re on a roll\.))?", re.IGNORECASE)
 SECURITY_CLEAN = 'Security review completed. No security issues were found in this pull request.'
 THREAD_QUERY = '''
 query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -110,10 +110,6 @@ def review_status(review, sha, label):
     status = review.get('status')
     unresolved = review.get('has_unresolved_findings')
     findings = review.get('has_any_findings')
-    if (label == 'security' and status == 'completed'
-            and 'has_unresolved_findings' in review and 'has_any_findings' in review
-            and unresolved is None and findings is None):
-        return 'success', ''
     if type(unresolved) is not bool or type(findings) is not bool or (unresolved and not findings):
         return 'pending', f'Invalid {label} review state'
     if unresolved:
@@ -155,29 +151,18 @@ def state_decision(comments, sha):
     marker = state_comment(comments)
     pending = ('pending', 'Waiting for valid Codex review state')
     if marker is None:
-        return pending, None, True
+        return ('pending', f'Waiting for security review on {sha[:7]}'), None, True
     state = parse_state(marker['body'])
     if state is None:
         return pending, None, False
-    code = state.get('code_review')
-    security = state.get('security_review')
-    code_check = review_status(code, sha, 'code')
-    checks = [code_check]
-    if 'security_review' in state:
-        checks.append(review_status(security, sha, 'security'))
+    checks = [review_status(state.get('code_review'), sha, 'code'),
+              review_status(state.get('security_review'), sha, 'security')]
     for blocking in ('failure', 'pending'):
         for result in checks:
             if result[0] == blocking:
-                # Only a recognizable state for a different code head can be
-                # superseded. An explicit current or unknown security state cannot.
-                old_code = code.get('commit_sha') if isinstance(code, dict) else None
-                old_security = security.get('commit_sha') if isinstance(security, dict) else None
-                security_ok = (len(checks) == 1 or checks[1][0] == 'success'
-                               or (isinstance(old_security, str) and SHA.fullmatch(old_security)
-                                   and old_security != sha))
-                fallback = (blocking == 'pending' and isinstance(old_code, str)
-                            and SHA.fullmatch(old_code) and old_code != sha and security_ok)
-                return result, None, fallback
+                if result[0] == 'pending' and result == checks[1]:
+                    return ('pending', f'Waiting for security review on {sha[:7]}'), None, False
+                return result, None, False
     return ('success', 'Codex review complete; no unresolved findings'), timestamp(marker['updated_at']), False
 
 
@@ -215,6 +200,20 @@ def body_signal(body, sha):
         return 'unknown'
     # Do not infer approval from a substring of a longer findings report.
     return 'finding'
+
+
+def security_receipt_on_head(body, sha):
+    lines = [line for line in body.strip().splitlines() if line.strip()]
+    if (len(lines) < 4 or lines[0] != RECEIPT
+            or not lines[1].startswith('### 🛡️ Codex Security Review')
+            or lines[2] != SECURITY_CLEAN):
+        return False
+    match = REVIEWED_COMMIT.fullmatch(lines[3])
+    if not match or not sha.startswith(match.group(1)):
+        return False
+    tail = lines[4:]
+    return not tail or (tail[0].startswith('<details> <summary>')
+                        and 'About Codex in GitHub' in tail[0] and tail[-1] == '</details>')
 
 
 def extra_signals(sha, comments, reactions, reviews):
@@ -272,6 +271,11 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
         return state
 
     approvals, blockers = extra_signals(sha, comments, reactions, reviews)
+    if fallback:
+        security_receipt = any(is_codex(c.get('user')) and security_receipt_on_head(c.get('body', ''), sha)
+                               for c in comments)
+        if not security_receipt:
+            return state
     result = state
     if head_at is not None:
         # Do not accept an approval from before the PR was opened, including

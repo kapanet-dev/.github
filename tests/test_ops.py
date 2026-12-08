@@ -50,7 +50,7 @@ class OperatorTests(unittest.TestCase):
         api = Mock()
         current = {**FIXTURES['pr'], 'draft': False, 'created_at': '2026-12-07T08:00:00Z'}
         api.pull.return_value = current
-        api.comments.return_value = []
+        api.comments.return_value = [signals['security_receipt']]
         api.threads.return_value = []
         api.reactions.return_value = [signals['reaction']]
         api.reviews.return_value = []

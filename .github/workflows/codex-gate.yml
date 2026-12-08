@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Reusable Codex review gate
+on:
+  workflow_call:
+permissions:
+  statuses: write
+  pull-requests: read
+jobs:
+  evaluate:
+    name: Evaluate Codex review evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: codex-review-status-${{ github.repository }}
+      cancel-in-progress: false
+    # Fork PRs are eligible: pull_request_target uses the base context, and
+    # this job never checks out or executes PR code. Dependabot PRs and events
+    # from Dependabot are left to the comment/schedule/dispatch fallback.
+    if: >-
+      ((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null) ||
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.base.ref == github.event.repository.default_branch &&
+       github.event.pull_request.user.login != 'dependabot[bot]' &&
+       github.actor != 'dependabot[bot]')
+    steps:
+      # Same full SHA as the called workflow, from the public central repo.
+      # Fetch anonymously: no contents permission and no caller/PR checkout.
+      - name: Fetch pinned gate script
+        shell: bash
+        env:
+          CENTRAL_SHA: ${{ job.workflow_sha }}
+        run: |
+          [[ "$CENTRAL_SHA" =~ ^[0-9a-f]{40}$ ]]
+          curl --fail --silent --show-error --proto '=https' --max-time 20 \
+            --output "$RUNNER_TEMP/codex_gate.py" \
+            "https://raw.githubusercontent.com/kapanet-dev/.github/$CENTRAL_SHA/scripts/codex_gate.py"
+      - name: Evaluate and update head commit status
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B "$RUNNER_TEMP/codex_gate.py"

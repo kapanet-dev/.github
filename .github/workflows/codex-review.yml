@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Caller for this repository's own PRs: posts the required `codex-review` status.
+name: Codex review gate
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited]
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  statuses: write
+  pull-requests: read
+jobs:
+  gate:
+    if: github.event_name != 'issue_comment' || github.event.issue.pull_request != null
+    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@a12b6468b51a8021caf294cb648b5d3212112e62

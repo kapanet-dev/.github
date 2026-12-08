@@ -44,7 +44,7 @@ EPICS = {
     'M2': {
         'title': '[로드맵] M2 데이터 수집 GitHub Actions 이전',
         'body': '''## 목표
-공공데이터 수집·통계 빌드·Hugging Face(pacappkor) 업로드를 로컬 PC 대신 GitHub Actions에서 지속 실행한다.
+공공데이터 수집·통계 빌드·Hugging Face(kapanet-dev) 업로드를 로컬 PC 대신 GitHub Actions에서 지속 실행한다.
 
 ## 완료 기준
 - kapa_runtime 누적 스택(#10, #12–#17)이 원자적으로 병합되고, `accumulate` 워크플로가 dry-run → publish 순서로 관문을 통과한다.

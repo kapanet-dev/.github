@@ -2,43 +2,120 @@
   "pr": {
     "number": 17,
     "state": "open",
-    "head": {"sha": "0123456789abcdef0123456789abcdef01234567"},
-    "user": {"login": "contributor", "type": "User"}
+    "head": {
+      "sha": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "user": {
+      "login": "contributor",
+      "type": "User"
+    },
+    "base": {
+      "repo": {
+        "full_name": "example/repo"
+      }
+    }
   },
   "cases": [
     {
       "name": "completed-clean",
-      "comments": [{"id": 51, "updated_at": "2026-12-07T12:00:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "Review finished.\n\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
+      "comments": [
+        {
+          "id": 51,
+          "updated_at": "2026-12-07T12:00:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "Review finished.\n\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"status\":\"completed\",\"has_any_findings\":false,\"has_unresolved_findings\":false}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"0123456789abcdef0123456789abcdef01234567\",\"mergeGateEnabled\":false,\"pullRequestNumber\":17,\"repository\":\"example/repo\",\"status\":\"completed\"} -->"
+        }
+      ],
       "threads": [],
       "expected": "success"
     },
     {
       "name": "running",
-      "comments": [{"id": 52, "updated_at": "2026-12-07T12:10:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"running\"}} -->"}],
+      "comments": [
+        {
+          "id": 52,
+          "updated_at": "2026-12-07T12:10:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"running\"}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"0123456789abcdef0123456789abcdef01234567\",\"mergeGateEnabled\":false,\"pullRequestNumber\":17,\"repository\":\"example/repo\",\"status\":\"completed\"} -->"
+        }
+      ],
       "threads": [],
       "expected": "pending"
     },
     {
       "name": "stale-commit-sha",
-      "comments": [{"id": 53, "updated_at": "2026-12-07T12:15:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"abcdef0123456789abcdef0123456789abcdef01\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
+      "comments": [
+        {
+          "id": 53,
+          "updated_at": "2026-12-07T12:15:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"abcdef0123456789abcdef0123456789abcdef01\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"0123456789abcdef0123456789abcdef01234567\",\"mergeGateEnabled\":false,\"pullRequestNumber\":17,\"repository\":\"example/repo\",\"status\":\"completed\"} -->"
+        }
+      ],
       "threads": [],
       "expected": "pending"
     },
     {
       "name": "unresolved-finding-thread",
-      "comments": [{"id": 54, "updated_at": "2026-12-07T12:20:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":true,\"has_unresolved_findings\":false,\"status\":\"completed\"}} -->"}],
-      "threads": [{"isResolved": false, "comments": {"nodes": [{"author": {"login": "chatgpt-codex-connector", "__typename": "Bot"}}]}}],
+      "comments": [
+        {
+          "id": 54,
+          "updated_at": "2026-12-07T12:20:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":true,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"status\":\"completed\",\"has_any_findings\":false,\"has_unresolved_findings\":false}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"0123456789abcdef0123456789abcdef01234567\",\"mergeGateEnabled\":false,\"pullRequestNumber\":17,\"repository\":\"example/repo\",\"status\":\"completed\"} -->"
+        }
+      ],
+      "threads": [
+        {
+          "isResolved": false,
+          "comments": {
+            "nodes": [
+              {
+                "author": {
+                  "login": "chatgpt-codex-connector",
+                  "__typename": "Bot"
+                }
+              }
+            ]
+          }
+        }
+      ],
       "expected": "failure"
     },
     {
       "name": "security-review-failed",
-      "comments": [{"id": 55, "updated_at": "2026-12-07T12:25:00Z", "user": {"login": "chatgpt-codex-connector[bot]", "type": "Bot"}, "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"failed\"}} -->"}],
+      "comments": [
+        {
+          "id": 55,
+          "updated_at": "2026-12-07T12:25:00Z",
+          "user": {
+            "login": "chatgpt-codex-connector[bot]",
+            "type": "Bot"
+          },
+          "body": "<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"0123456789abcdef0123456789abcdef01234567\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"failed\"}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"0123456789abcdef0123456789abcdef01234567\",\"mergeGateEnabled\":false,\"pullRequestNumber\":17,\"repository\":\"example/repo\",\"status\":\"completed\"} -->"
+        }
+      ],
       "threads": [],
       "expected": "failure"
     },
     {
       "name": "dependabot",
-      "user": {"login": "dependabot[bot]", "type": "Bot"},
+      "user": {
+        "login": "dependabot[bot]",
+        "type": "Bot"
+      },
       "comments": [],
       "threads": [],
       "expected": "success"
@@ -69,7 +146,8 @@
       "Codex Review: Didn't find any major issues. More of your lovely PRs please.",
       "Codex Review: Didn't find any major issues. Nice work!",
       "Codex Review: Didn't find any major issues. Swish!",
-      "Codex Review: Didn't find any major issues. You're on a roll."
+      "Codex Review: Didn't find any major issues. You're on a roll.",
+      "Codex Review: Didn't find any major issues. Bravo."
     ],
     "clean_comment": {
       "user": {
@@ -109,5 +187,31 @@
       "created_at": "2026-12-07T13:07:57Z"
     },
     "stale_reaction_head_activity": "2026-12-07T13:10:42Z"
+  },
+  "public_null_summary": {
+    "id": 7513173616,
+    "updated_at": "2026-12-08T09:56:08Z",
+    "user": {
+      "login": "chatgpt-codex-connector[bot]",
+      "id": 199175422,
+      "node_id": "BOT_kgDOC98s_g",
+      "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D",
+      "html_url": "https://github.com/apps/chatgpt-codex-connector",
+      "followers_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/chatgpt-codex-connector%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {\"code_review\":{\"commit_sha\":\"db53a40ffcef91bb6bd792629822b6c7a4f2dfaf\",\"has_any_findings\":false,\"has_unresolved_findings\":false,\"status\":\"completed\"},\"security_review\":{\"commit_sha\":\"db53a40ffcef91bb6bd792629822b6c7a4f2dfaf\",\"has_any_findings\":null,\"has_unresolved_findings\":null,\"status\":\"completed\"}} -->\n<!-- codex-security-review:v1 {\"blockingSeverityThreshold\":\"P0\",\"headSha\":\"db53a40ffcef91bb6bd792629822b6c7a4f2dfaf\",\"mergeGateEnabled\":false,\"pullRequestNumber\":34,\"repository\":\"kapanet-dev/.github\",\"status\":\"completed\"} -->\n<details>\n<summary><strong>Codex Review Summary</strong>: ✅ Completed</summary>\n\nThis comment shows the latest Codex review activity on this pull request.\n\n| Review | Status | Commit | Review trigger |\n| --- | --- | --- | --- |\n| 📝 **Code Review** | ✅ **Completed** <relative-time datetime=\"2026-12-08T09:55:10.925847Z\">2026-12-08T09:55:10.925847Z</relative-time> | `db53a40` | PR opened |\n| 🔒 **Security Review** | ✅ **Completed** <relative-time datetime=\"2026-12-08T09:56:06.332699Z\">2026-12-08T09:56:06.332699Z</relative-time> | `db53a40` | PR opened |\n\n\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\" or \"@codex security review\".\n\nCodex reacts with 👀 while any review is running, comments if it has suggestions, and reacts with 👍 once all reviews finish with no findings.\n\n</details>\n\n</details>"
   }
 }

@@ -102,7 +102,7 @@ class RuleTests(unittest.TestCase):
     def test_security_null_findings_are_allowed_only_when_completed(self):
         review = {'commit_sha': HEAD, 'status': 'completed',
                   'has_any_findings': None, 'has_unresolved_findings': None}
-        self.assertEqual(gate.review_status(review, HEAD, 'security'), ('success', ''))
+        self.assertEqual(gate.review_status(review, HEAD, 'security')[0], 'pending')
         self.assertEqual(gate.review_status({**review, 'status': 'running'}, HEAD, 'security')[0], 'pending')
         self.assertEqual(gate.review_status({**review, 'has_unresolved_findings': False}, HEAD, 'security'),
                          ('pending', 'Invalid security review state'))
@@ -114,6 +114,55 @@ class RuleTests(unittest.TestCase):
                                              'has_unresolved_findings': True}, HEAD, 'security')[0], 'pending')
         self.assertEqual(gate.review_status({**review, 'status': 'failed', 'has_any_findings': False,
                                              'has_unresolved_findings': False}, HEAD, 'security')[0], 'failure')
+
+    def test_security_required_and_receipts_bound_to_head(self):
+        state = gate.parse_state(CLEAN['body'])
+        def marker(value):
+            return {**CLEAN, 'body': '<!-- codex-review-state:v1 ' + json.dumps(value) + ' -->\n' + CLEAN['body'].splitlines()[-1]}
+        code = state['code_review']
+        sec = state['security_review']
+        self.assertEqual(gate.evaluate(PR, [marker({'code_review': code})]), ('pending', f'Waiting for security review on {HEAD[:7]}'))
+        for status in ('running',):
+            self.assertEqual(gate.evaluate(PR, [marker({'code_review': code, 'security_review': {**sec, 'status': status, 'has_any_findings': None, 'has_unresolved_findings': None}})])[0], 'pending')
+        self.assertEqual(gate.evaluate(PR, [marker(state)])[0], 'success')
+        self.assertEqual(gate.evaluate(PR, [marker({'code_review': code, 'security_review': {**sec, 'has_any_findings': True, 'has_unresolved_findings': True}})])[0], 'failure')
+        receipt = FIXTURES['additional_signals']['security_receipt']
+        reaction = FIXTURES['additional_signals']['reaction']
+        pr = {**PR, 'created_at': '2026-12-07T08:00:00Z'}
+        floor = gate.timestamp('2026-12-07T09:00:00Z')
+        for comments in ([], [{**receipt, 'body': receipt['body'].replace(HEAD[:10], 'a' * 10)}]):
+            self.assertEqual(gate.evaluate(pr, comments, reactions=[reaction], head_at=floor)[0], 'pending')
+
+    def test_public_null_security_summary_and_fail_closed_variants(self):
+        comment = FIXTURES['public_null_summary']
+        body = comment['body']
+        sha = 'db53a40ffcef91bb6bd792629822b6c7a4f2dfaf'
+        pr = {**PR, 'number': 34, 'head': {'sha': sha},
+              'base': {'repo': {'full_name': 'kapanet-dev/.github'}}}
+        marker = body[body.index('<!-- codex-security-review:v1'):].split('-->', 1)[0] + '-->'
+        self.assertEqual(gate.evaluate(pr, [comment])[0], 'success')
+        variants = [body.replace(marker, ''), body.replace('"headSha":"' + sha, '"headSha":"' + 'a' * 40),
+                    body.replace('"status":"completed"} -->\n<details>', '"status":"running"} -->\n<details>'),
+                    body.replace('"repository":"kapanet-dev/.github"', '"repository":"wrong/repo"'),
+                    body.replace('"pullRequestNumber":34', '"pullRequestNumber":35'),
+                    body + marker, body.replace('"headSha":', '"headSha":"x","headSha":')]
+        for variant in variants:
+            with self.subTest(variant=variant[:150]):
+                self.assertEqual(gate.evaluate(pr, [{**comment, 'body': variant}])[0], 'pending')
+        finding = body.replace('"has_any_findings":null,"has_unresolved_findings":null',
+                               '"has_any_findings":true,"has_unresolved_findings":true')
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': finding}])[0], 'failure')
+        resolved_findings = body.replace('"has_any_findings":null,"has_unresolved_findings":null',
+                                         '"has_any_findings":true,"has_unresolved_findings":false')
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': resolved_findings}])[0], 'pending')
+        receipt = FIXTURES['additional_signals']['security_receipt']
+        receipt = {**receipt, 'body': receipt['body'].replace(HEAD[:10], sha[:10])}
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': body.replace(marker, '')}, receipt])[0], 'success')
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': body + marker}, receipt])[0], 'pending')
+        false_body = body.replace('"has_any_findings":null,"has_unresolved_findings":null',
+                                  '"has_any_findings":false,"has_unresolved_findings":false')
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': false_body}])[0], 'success')
+        self.assertEqual(gate.evaluate(pr, [{**comment, 'body': false_body.replace(marker, '')}])[0], 'pending')
 
     def test_events_use_pr_number_not_event_sha(self):
         payload = {'pull_request': {'number': 17, 'head': {'sha': 'ignored'}}}
@@ -138,6 +187,7 @@ class SignalTests(unittest.TestCase):
 
     def verdict(self, *, floor=True, **signals):
         head_at = gate.timestamp(self.floor if floor is True else floor) if floor else None
+        signals['comments'] = [*signals.get('comments', []), self.signals['security_receipt']]
         return gate.evaluate(self.pr, head_at=head_at, **signals)[0]
 
     def test_real_reaction_shape_and_strict_time_and_bot_identity(self):
@@ -158,7 +208,7 @@ class SignalTests(unittest.TestCase):
         clean = self.signals['clean_comment']
         for body in (clean['body'], 'LGTM', "Codex Review: Didn't find any major issues. :+1:"):
             self.assertEqual(self.verdict(comments=[{**clean, 'body': body}]), 'success')
-        self.assertEqual(self.verdict(comments=[self.signals['security_receipt']]), 'pending')
+        self.assertEqual(self.verdict(comments=[]), 'pending')
         self.assertEqual(self.verdict(comments=[{**clean, 'created_at': self.floor}]), 'pending')
         stale = {**clean, 'body': clean['body'].replace(HEAD[:10], 'a' * 10)}
         self.assertEqual(self.verdict(comments=[stale]), 'pending')
@@ -228,10 +278,10 @@ class SignalTests(unittest.TestCase):
         broken = {**CLEAN, 'body': '<!-- codex-review-state:v1 {broken} -->'}
         self.assertEqual(self.verdict(reactions=[reaction], comments=[broken]), 'pending')
         old = {**CLEAN, 'body': CLEAN['body'].replace(HEAD, 'a' * 40)}
-        self.assertEqual(self.verdict(reactions=[reaction], comments=[old]), 'success')
+        self.assertEqual(self.verdict(reactions=[reaction], comments=[old]), 'pending')
         stale_failure = {**old, 'updated_at': '2026-12-07T14:00:00Z',
                          'body': old['body'].replace('"completed"', '"failed"')}
-        self.assertEqual(self.verdict(reactions=[reaction], comments=[stale_failure]), 'failure')
+        self.assertEqual(self.verdict(reactions=[reaction], comments=[stale_failure]), 'pending')
         later_eyes = {**eyes, 'created_at': '2026-12-07T13:30:00Z'}
         self.assertEqual(self.verdict(reactions=[later_eyes], comments=[CLEAN]), 'pending')
 
@@ -330,7 +380,7 @@ class RunTests(unittest.TestCase):
     def test_run_uses_head_time_only_for_fallback_and_fails_closed_on_api_error(self):
         self.api.pulls.return_value = [SignalTests.pr]
         self.api.pull.return_value = SignalTests.pr
-        self.api.comments.return_value = []
+        self.api.comments.return_value = [SignalTests.signals['security_receipt']]
         self.api.reactions.return_value = [SignalTests.signals['reaction']]
         self.api.head_activity_at.side_effect = [gate.timestamp(SignalTests.floor), gate.GateError('404')]
         self.assertEqual(gate.run(self.api, 17), 0)
@@ -358,7 +408,8 @@ class RunTests(unittest.TestCase):
         self.api.pulls.return_value = [PR, second_pr]
         self.api.pull.side_effect = [PR, second_pr, PR, second_pr]
         self.api.threads.side_effect = [[FINDING], [], [{**FINDING, 'isResolved': True}], []]
-        second_comment = {**CLEAN, 'body': CLEAN['body'].replace(HEAD, second_head)}
+        second_comment = {**CLEAN, 'body': CLEAN['body'].replace(HEAD, second_head).replace(
+            '"pullRequestNumber":17', '"pullRequestNumber":19')}
         self.api.comments.side_effect = [[CLEAN], [second_comment]] * 2
         should_run, selected = gate.event_selection('schedule', {})
         self.assertTrue(should_run)

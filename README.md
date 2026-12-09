@@ -1,6 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 # kapanet-dev 공통 GitHub 설정
 
+> **비공식 프로젝트입니다.** 한국산업인력공단(Q-Net), 국토교통부, 한국감정평가사협회와 무관하며, 이들 기관의 승인·후원을 받지 않았습니다. 공식 정답·법령 해석·감정평가 결과를 보증하지 않으니 중요한 판단은 원문과 공식 자료로 확인하세요.
+>
+> *Unofficial project — not affiliated with or endorsed by HRDK (Q-Net), the Ministry of Land, Infrastructure and Transport (MOLIT), or the Korea Association of Property Appraisers.*
+
 [![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet-dev/.github/traffic/.traffic/badge-views.json)](https://github.com/kapanet-dev/.github)
 [![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/kapanet-dev/.github/traffic/.traffic/badge-clones.json)](https://github.com/kapanet-dev/.github)
 
@@ -17,6 +21,7 @@
 | 찾는 내용 | 위치 |
 | --- | --- |
 | 저장소 공통 기여 양식과 정책 | [이슈](.github/ISSUE_TEMPLATE) · [토론](.github/DISCUSSION_TEMPLATE) · [기여](CONTRIBUTING.md) · [보안](SECURITY.md) · [PR](PULL_REQUEST_TEMPLATE.md) |
+| 작업 전 확인할 계정 공통 규칙 | [데이터 라이선스·병합·배포 체크리스트](CONVENTIONS.md) |
 | 계정 소개 | [프로필 README](profile/README.md) |
 | 공개 저장소 트래픽 집계 연결과 배지 | [트래픽 운영 안내](docs/traffic.md) |
 | Codex 리뷰 상태 확인과 게이트 적용 | [Codex 게이트 운영 안내](docs/codex-gate.md) |
@@ -35,4 +40,4 @@ python -I -B -m unittest discover -s tests -v
 
 ## 라이선스
 
-[GNU GPL version 3 only](LICENSE), SPDX `GPL-3.0-only`. 각 소스 파일의 SPDX 헤더가 적용 버전을 명시합니다.
+[GNU GPL version 3 only](LICENSE), SPDX `GPL-3.0-only`. 새 [공통 작업 규칙 문서](CONVENTIONS.md)는 AGPL-3.0-only입니다. 각 파일의 SPDX 헤더를 확인하세요.

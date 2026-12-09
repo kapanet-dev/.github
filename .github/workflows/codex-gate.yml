@@ -3,6 +3,8 @@ name: Reusable Codex review gate
 on:
   workflow_call:
 permissions:
+  contents: read
+  issues: read
   statuses: write
   pull-requests: read
 jobs:

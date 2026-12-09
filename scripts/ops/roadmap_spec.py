@@ -11,6 +11,8 @@ MILESTONES = {
     'M5': ('M5 MCP 0.2 정식 배포', 'kapa_mcp 0.2 정식 릴리스와 설치·이전 안내'),
     'M6': ('M6 보안·의존성 위생', 'Dependabot·CodeQL 경보 해소와 의존성 잠금 관리'),
     'M7': ('M7 실무자 지원', '수험생뿐 아니라 실무 감정평가사의 실제 업무를 돕는 기능·문서'),
+    'M8': ('M8 에이전트 기본 환경', '새 컴퓨터에서 에이전트를 설정하는 0단계와 분야와 무관한 범용 에이전트 스킬(kapanet-dev/agent-kit)'),
+    'M9': ('M9 법령 개정 반영', '관계 법령 개정의 정기 반영과 시행 예정 개정 추적(시행일에 반영), 영향 대장 재검증'),
 }
 
 GATE_BODY = ('중앙 재사용 워크플로(kapanet-dev/.github `codex-gate.yml`, SHA 고정)를 호출하는 게이트를 이 저장소에 두고 '
@@ -192,11 +194,87 @@ KAPA가 수험생뿐 아니라 **현업 감정평가사의 실제 업무**(법�
         'children': [
             ('kapa_skills', '실무 감정평가 작업 시나리오 정의',
              '실무자가 자주 하는 작업(근거 법령·기준 확인, 사례·통계 조회, 평가서 문안 검토 등)을 시나리오로 정리하고 라우팅 규칙에 연결한다.', None),
+            ('kapa_runtime', '사건별 근거 묶음과 업무 재개·확정 유보 계약 정의',
+             '격리된 합성 사건을 고정 리비전으로 다시 열어 선택·제외 사례, 계산, 공백을 재현하고, 근거나 지정 검토가 빠지면 확정을 막는다. '
+             '기존 비교·시점수정 도구 위에 만든다(설계 원본: docs/design/02·05). kapa_skills·kapa_mcp와 연계.', None),
+            ('kapa_runtime', '필지·건축물 식별과 기준시점별 규제 근거 모델 검증',
+             '정확/후보/미해결 일치, 지정과 행위 제한, 현재 기록과 과거 증명을 구분한다. 가린 주소와 누락된 과거 고시로 시험한다(설계 원본 docs/design/03).', None),
+            ('kapa_knowledge', 'Claim의 적용조건·반대근거와 법령 개정 영향 검토 도입',
+             '판본 관리되는 Claim·관계 계약을 추가하고, 개정이 생기면 영향받는 Claim을 검토 대기열에 올린다. 수락된 결론을 자동으로 바꾸거나 인용을 법적 권위로 승격하지 않는다. kapa_skills와 연계.', None),
+            ('kapa_runtime', '실무 평가셋과 검색 기준선 구축: 판본·유보·계산·누수 측정',
+             '검토된 합성·비식별 사례로 누락, 잘못된 판본, 유보, 수치 오류, 비용을 측정하고 정답을 분리한다. 임베딩·그래프 검색은 측정된 개선이 있을 때만 도입한다(로컬 GPU 사용 가능).', None),
+            ('kapa_runtime', '다중 사용자·공간 분석 전환 조건과 원격 접근 경계 ADR 작성',
+             'PostgreSQL/PostGIS 전환의 측정 기준, 사건 격리, 권한, 백업·롤백을 결정 기록으로 남긴다. 기존 로컬 MCP의 호스팅이나 의뢰 자료 업로드를 허가하는 문서가 아니다(M6 보안 검토 연계).', None),
+            ('.github', '현행 구조 안내: 저장소별 책임·구현 인터페이스·제안 단계 기능 표',
+             'kapa_runtime docs/design(2026-11-10 설계 보관본)과 별도로, 지금 구현된 것과 제안 단계인 것을 저장소별로 구분한 짧은 안내(docs/architecture.md)를 만들고 프로필·사이트에서 링크한다.', None),
+            ('kapa_runtime', '설계 보관본의 옛 GitHub 소유자 표기 정리',
+             'docs/design/04_CONNECTORS_AND_SECRETS.md의 HF 연결 항목에 옛 GitHub 소유자 이름이 남아 있다. HF 네임스페이스와 GitHub 소유자를 혼동하지 않는 중립 표현으로 바꾸고, 운영자별 자격 증명 위치·역할 상세는 일반 인터페이스 설명으로 대체한다.', None),
             ('kapa_skills', None, None, 7),
             ('kapa_skills', None, None, 6),
             ('kapa_knowledge', None, None, 2),
             ('kapa_edu_2', None, None, 2),
             ('kapa_mcp', None, None, 8),
+        ],
+    },
+    'M8': {
+        'title': '[로드맵] M8 에이전트 기본 환경(agent-kit)',
+        'body': '''## 목표
+새 컴퓨터(또는 다른 사람의 환경)에서 Claude Code·Codex·opencode 같은 에이전트를 **0단계부터 간단히** 설정하고, 감정평가와 무관하게 모든 작업에 도움이 되는 범용 스킬을 한곳에서 관리한다. 저장소: kapanet-dev/agent-kit.
+
+## 완료 기준
+- 운영체제별 0단계 부트스트랩(기본 dry-run)이 깨끗한 환경(Codespaces·새 VM)에서 검증된다.
+- 범용 스킬(비밀 파일 관리, worktree 정리, PR 리뷰 루프, GitHub 운영, 작업 설계 우선, 하위 에이전트 운용, CI 효율, 장시간 작업, Windows 셸 함정)이 호스트별로 설치된다.
+- `.github`은 계정 공통 설정·재사용 워크플로·저장소 운영 도구만 담고, 에이전트 도구 안내는 agent-kit로 옮긴다.
+
+## 인수인계 메모
+- 스킬에는 특정 프로젝트 경로·계정·개인 정보·자격 증명 값을 넣지 않는다(시험으로 검사).
+''',
+        'children': [
+            ('agent-kit', '0단계 부트스트랩과 범용 스킬 초기 구성',
+             'bootstrap(Windows·macOS·Linux, dry-run 기본), skills/*/SKILL.md, tools 카탈로그(.github/agent-tools에서 이동), install 안내, 시험·CI.', None),
+            ('agent-kit', '깨끗한 환경에서 부트스트랩 검증(Codespaces·Windows 새 사용자)',
+             '각 운영체제에서 dry-run → apply 결과를 기록하고 실패 항목을 고친다.', None),
+            ('agent-kit', '저장소 운영 설정: 규칙셋·Codex 게이트·traffic·라벨',
+             '다른 저장소와 같은 main 보호 규칙, codex-gate 호출(신뢰 컨텍스트), traffic 배지, 공통 라벨·M8 마일스톤.', None),
+            ('.github', '.github 구조 정리: 에이전트 도구 안내를 agent-kit로 이동',
+             'agent-tools 폴더를 agent-kit/tools로 옮기고 README를 계정 공통 설정·재사용 워크플로(traffic·codex-gate)·운영 도구(scripts/ops) 중심으로 재구성, profile 링크 갱신.', None),
+        ],
+    },
+    'M9': {
+        'title': '[로드맵] M9 법령 개정 반영',
+        'body': '''## 목표
+국가법령정보센터와 정기 대조해 현행 개정을 반영하고, 공포됐지만 아직 시행되지 않은 개정은 법령별 이슈(라벨 `law:scheduled`)로 추적해 **시행일에** 반영한다. 바뀐 현행 판본을 인용한 대장은 재검증한다.
+
+## 운영
+- 절차: kapa_skills `rules/skill-update-maintenance`(fetch_laws --check → diff_laws → build_laws → split_standard → graph → validate), PR로 반영.
+- 시행 예정 개정은 현행 본문에 넣지 않는다. 시행일이 지나면 해당 이슈를 처리하고 닫는다.
+- 2026-12-07 최신화: kapa_skills#35(현행 20개 법령), 시행 예정 20건 이슈, 대장 재검증 kapa_edu_1#178.
+
+## 인수인계 메모
+- 다음 정기 대조 때 미시행 판본 전수의 조문별 본문·부칙 대조와 영향 파일 확정이 남아 있다("확인 후보" 이슈).
+''',
+        'children': [
+            ('kapa_skills', None, None, 36),
+            ('kapa_skills', None, None, 37),
+            ('kapa_skills', None, None, 38),
+            ('kapa_skills', None, None, 39),
+            ('kapa_skills', None, None, 40),
+            ('kapa_skills', None, None, 41),
+            ('kapa_skills', None, None, 42),
+            ('kapa_skills', None, None, 43),
+            ('kapa_skills', None, None, 44),
+            ('kapa_skills', None, None, 45),
+            ('kapa_skills', None, None, 46),
+            ('kapa_skills', None, None, 47),
+            ('kapa_skills', None, None, 48),
+            ('kapa_skills', None, None, 49),
+            ('kapa_skills', None, None, 50),
+            ('kapa_skills', None, None, 51),
+            ('kapa_skills', None, None, 52),
+            ('kapa_skills', None, None, 53),
+            ('kapa_skills', None, None, 54),
+            ('kapa_skills', None, None, 55),
+            ('kapa_edu_1', None, None, 178),
         ],
     },
 }
@@ -225,6 +303,9 @@ HANDOFF = {
 - Ideas: 결론이 바로 나지 않는 설계 논의(컷오버 설계, 개정 대장 규칙 등) — 결론은 해당 epic/하위 이슈에 링크하고 작업은 이슈로 진행.
 - Q&A: 사용자 질문. 작업 추적에는 쓰지 않는다.
 
+## 보관된 작업 브랜치
+원격 브랜치가 없던 작업(초안·검토 브랜치 등)은 각 저장소의 숨은 참조 `refs/archive/<날짜>/<branch>`에 보관돼 있다.
+`git fetch origin 'refs/archive/*:refs/remotes/origin-archive/*'`로 받아 이어서 작업한다. 초안(draft)은 main에 병합하지 않는다.
 ''',
 }
 
@@ -250,7 +331,7 @@ LABELS = {
     'blocked': ('000000', '선행 작업 대기'),
     'roadmap': ('0e8a16', '로드맵 운영·인수인계'),
 }
-LABEL_REPOS = ['.github', 'kapa_edu_1', 'kapa_edu_2', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
+LABEL_REPOS = ['agent-kit', '.github', 'kapa_edu_1', 'kapa_edu_2', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
                'kapanet-dev.github.io']
 # Default labels for child issues of each epic; overrides by title (added on top).
 EPIC_LABELS = {
@@ -261,6 +342,8 @@ EPIC_LABELS = {
     'M5': ['type:task', 'area:mcp', 'priority:normal'],
     'M6': ['type:task', 'area:security', 'priority:normal'],
     'M7': ['type:task', 'area:docs', 'priority:low'],
+    'M8': ['type:task', 'area:docs', 'priority:normal'],
+    'M9': ['type:task', 'area:knowledge', 'priority:normal'],
 }
 TITLE_LABELS = {
     'Actions 누적 실행 dry-run과 컷오버 관문 통과': ['needs:user-decision'],

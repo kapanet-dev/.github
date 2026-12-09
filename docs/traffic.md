@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # GitHub 트래픽 집계
 
 [저장소 안내로 돌아가기](../README.md)

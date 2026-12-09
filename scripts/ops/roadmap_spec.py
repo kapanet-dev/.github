@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 # Roadmap spec for roadmap_sync.py. Public text: no local paths, credentials, or personal data.
 # children: (repo, title, body, existing_issue_number_or_None)
 

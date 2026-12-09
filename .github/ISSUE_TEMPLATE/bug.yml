@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 name: 버그 보고
 description: 재현 가능한 설치·실행 문제 또는 코드 오류를 제보합니다.
 labels: ["type:bug"]

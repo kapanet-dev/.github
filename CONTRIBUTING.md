@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # 기여 안내
 
 이 문서는 `kapanet-dev` 저장소의 공통 안내입니다. 각 저장소에 별도 안내나 양식이 있으면 그 저장소의 검증·릴리스 규칙을 따라 주세요.

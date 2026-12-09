@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Add roadmap issues and selected PRs to a user-owned GitHub Project."""
 import os
 from pathlib import Path

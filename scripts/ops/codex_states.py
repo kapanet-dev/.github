@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Summarize Codex review state for open, non-draft PRs."""
 from collections import Counter
 from pathlib import Path

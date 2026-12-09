@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 # Replace CENTRAL_SHA_PLACEHOLDER with the reviewed full central commit SHA.
 # Copy to .github/workflows/codex-gate.yml on the caller's default branch.
 name: Codex review gate

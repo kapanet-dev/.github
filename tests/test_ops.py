@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 import json
 from pathlib import Path
 import sys
@@ -10,6 +10,7 @@ from _github import GitHub, OpsError
 from label_prs import match_rule
 from merge_ready import blockers
 from project_sync import desired_fields
+import roadmap_spec
 from roadmap_sync import Roadmap
 
 FIXTURES = json.loads(Path(__file__).with_name('codex_gate_fixtures.json').read_text(encoding='utf-8'))
@@ -93,3 +94,32 @@ class OperatorTests(unittest.TestCase):
         spec = {'MILESTONES': {'M0': ('Initial', '')}, 'TITLE_LABELS': {}}
         Roadmap(gh, 'example', spec, False).ensure_issue('demo', 'same', 'body', 'M0', ['type:task'])
         gh.api.assert_not_called()
+
+
+class RoadmapSpecTests(unittest.TestCase):
+    def test_m8_m9_present(self):
+        for key in ('M8', 'M9'):
+            self.assertIn(key, roadmap_spec.MILESTONES)
+            self.assertIn(key, roadmap_spec.EPICS)
+            self.assertTrue(roadmap_spec.EPICS[key]['children'])
+        self.assertEqual(len(roadmap_spec.EPICS['M9']['children']), 21)
+
+    def test_epic_labels_match_milestones(self):
+        self.assertEqual(set(roadmap_spec.EPIC_LABELS), set(roadmap_spec.EPICS))
+        self.assertEqual(set(roadmap_spec.EPICS) - set(roadmap_spec.MILESTONES) - {'M0'}, set())
+        for key in ('M8', 'M9'):
+            self.assertIn(key, roadmap_spec.EPIC_LABELS)
+
+    def test_label_repos_cover_agent_kit_and_ops_use_it(self):
+        self.assertIn('agent-kit', roadmap_spec.LABEL_REPOS)
+        self.assertEqual(len(roadmap_spec.LABEL_REPOS), len(set(roadmap_spec.LABEL_REPOS)))
+        ops = Path(__file__).resolve().parents[1] / 'scripts' / 'ops'
+        for name in ('label_prs.py', 'project_sync.py'):
+            self.assertIn('LABEL_REPOS', (ops / name).read_text(encoding='utf-8'))
+
+    def test_spec_has_no_stale_namespace_or_local_paths(self):
+        text = Path(roadmap_spec.__file__).read_text(encoding='utf-8')
+        self.assertNotIn('pacappkor', text.lower())
+        self.assertIn('kapanet-dev', text)
+        for marker in ('C:\\Users', 'C:/Users', '/Users/', 'Desktop', '_secrets'):
+            self.assertNotIn(marker, text)

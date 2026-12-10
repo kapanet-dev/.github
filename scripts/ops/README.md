@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # GitHub 저장소 운영 도구
 
 저장소 루트에서 Python 3.12 이상과 GitHub CLI(`gh`, `--match-head-commit` 지원 버전)로 실행합니다. GitHub.com 전용입니다. 먼저 `python scripts/ops/merge_ready.py .github`로 병합 후보만 조회하거나 각 명령에 `--help`를 붙여 인자를 확인하세요.

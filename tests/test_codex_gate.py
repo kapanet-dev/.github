@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 import copy
 from contextlib import redirect_stderr, redirect_stdout
 import io
@@ -38,7 +38,10 @@ class WorkflowTests(unittest.TestCase):
             "    - cron: '7,37 * * * *'",
             '  workflow_dispatch:',
         ])
+        # Only read scopes besides statuses; issues/contents are needed on private repos.
         self.assertEqual(lines[permissions + 1:jobs], [
+            '  contents: read',
+            '  issues: read',
             '  statuses: write',
             '  pull-requests: read',
         ])

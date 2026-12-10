@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """List or squash-merge clean PRs with a completed Codex review on their head."""
 from pathlib import Path
 import sys

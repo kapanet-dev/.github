@@ -1,8 +1,10 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 name: Reusable Codex review gate
 on:
   workflow_call:
 permissions:
+  contents: read
+  issues: read
   statuses: write
   pull-requests: read
 jobs:

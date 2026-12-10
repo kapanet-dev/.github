@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Synchronize the counting branch. Run from the caller repository root."""
 import os
 from pathlib import PurePosixPath

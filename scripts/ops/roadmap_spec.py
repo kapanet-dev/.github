@@ -20,7 +20,7 @@ GATE_BODY = ('중앙 재사용 워크플로(kapanet-dev/.github `codex-gate.yml`
              '- [ ] 호출 워크플로 PR 병합(제목: "Codex 리뷰 게이트 호출 워크플로")\n'
              '- [ ] main-protection 규칙셋에 `codex-review` 필수 상태 추가\n'
              '- [ ] allow_auto_merge 활성화, 병합은 `gh pr merge --auto --squash`\n')
-GATE_REPOS = ['kapa_edu_1', 'kapa_edu_2', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
+GATE_REPOS = ['kapa_exam', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
               'kapanet-dev.github.io']
 
 EPICS = {
@@ -34,7 +34,7 @@ EPICS = {
 - 중앙 게이트(`.github/workflows/codex-gate.yml`, `scripts/codex_gate.py`) 변경은 SHA 고정 호출로만 배포된다.
 
 ## 의존·연계
-- 중앙 게이트: kapanet-dev/.github#4(병합됨). 파일럿: kapa_edu_1.
+- 중앙 게이트: kapanet-dev/.github#4(병합됨). 파일럿: kapa_exam(구 kapa_edu_1).
 - 게이트가 켜지기 전까지는 같은 판정을 하는 운영 스크립트로 병합한다(코덱스 상태가 현재 head·완료·미해결 없음·mergeable CLEAN).
 
 ## 인수인계 메모
@@ -331,7 +331,7 @@ LABELS = {
     'blocked': ('000000', '선행 작업 대기'),
     'roadmap': ('0e8a16', '로드맵 운영·인수인계'),
 }
-LABEL_REPOS = ['agent-kit', '.github', 'kapa_edu_1', 'kapa_edu_2', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
+LABEL_REPOS = ['agent-kit', '.github', 'kapa_exam', 'kapa_runtime', 'kapa_knowledge', 'kapa_mcp', 'kapa_skills',
                'kapanet-dev.github.io']
 # Default labels for child issues of each epic; overrides by title (added on top).
 EPIC_LABELS = {

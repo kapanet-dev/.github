@@ -65,8 +65,8 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 ```
 
 - [ ] `changes/`를 쓰면 `changes/<slug>.md`에 사용자 관점의 변경을 `- ` 글머리표로 적습니다. 파일명·헤더는 해당 저장소 규칙에 맞춥니다. 일반 PR이 `CHANGELOG.md`의 같은 줄을 직접 수정하지 않습니다.
-- [ ] 릴리스 준비 때 조각을 `Unreleased`에 모으고 처리한 조각을 삭제합니다. `kapa_edu_1`은 `tools/changelog_fragments.py --check` / `--collect`, `agent-kit`은 수동 취합입니다. 이 `.github`에는 조각이나 CHANGELOG 절차가 없습니다.
-- [ ] `kapa_edu_1` 개정 PR은 원칙적으로 문항 하나입니다. `valid`만 묶을 때도 **한 과목·한 회차**로 제한합니다. 원본·정답표·도구·정책 변경을 대장 묶음에 끼워 넣지 않습니다.
+- [ ] 릴리스 준비 때 조각을 `Unreleased`에 모으고 처리한 조각을 삭제합니다. `kapa_exam`(구 `kapa_edu_1`)은 `tools/changelog_fragments.py --check` / `--collect`, `agent-kit`은 수동 취합입니다. 이 `.github`에는 조각이나 CHANGELOG 절차가 없습니다.
+- [ ] `kapa_exam`의 `first/`(구 `kapa_edu_1`) 개정 PR은 원칙적으로 문항 하나입니다. `valid`만 묶을 때도 **한 과목·한 회차**로 제한합니다. 원본·정답표·도구·정책 변경을 대장 묶음에 끼워 넣지 않습니다.
 
 **운영 결정:** 계정 신원·한국어 제목·작업별 귀속 표기. **확인 근거:** [공통 PR 양식](PULL_REQUEST_TEMPLATE.md) · [1차 변경 조각][frags] · [agent-kit 변경 조각][kitfrags] · [1차 PR 범위 검사][scope].
 
@@ -145,14 +145,14 @@ License KAPA’s own code, markup, documentation, data processing, compilation, 
 Merge only a tested head with completed Codex code and security reviews and resolved threads. Pin dataset revisions, verify hashes, and leave runtime-owned repositories to their release pipelines. Never accept an answer change without independent review.
 
 [agpl]: https://www.gnu.org/licenses/agpl-3.0.html
-[notice]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/NOTICE.md
-[sty]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/latex/kapa-exam.sty
+[notice]: https://github.com/kapanet-dev/kapa_exam/blob/main/NOTICE.md
+[sty]: https://github.com/kapanet-dev/kapa_exam/blob/main/shared/latex/kapa-exam.sty
 [kit]: https://github.com/kapanet-dev/agent-kit/blob/main/README.md
 [kitfrags]: https://github.com/kapanet-dev/agent-kit/blob/main/changes/README.md
-[frags]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/changes/README.md
-[scope]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/tools/ci_changes.py
-[ledger]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/revised/README.md
-[validator]: https://github.com/kapanet-dev/kapa_edu_1/blob/main/tools/validate_revised.py
+[frags]: https://github.com/kapanet-dev/kapa_exam/blob/main/first/changes/README.md
+[scope]: https://github.com/kapanet-dev/kapa_exam/blob/main/first/tools/ci_changes.py
+[ledger]: https://github.com/kapanet-dev/kapa_exam/blob/main/first/revised/README.md
+[validator]: https://github.com/kapanet-dev/kapa_exam/blob/main/first/tools/validate_revised.py
 [catalog]: https://github.com/kapanet-dev/agent-kit/blob/main/tools/README.md
 [market]: https://huggingface.co/datasets/kapanet-dev/kapa-market-stats/blob/fab6517744670fca6ab1b7ecbd23cda64b451d84/README.md
 [rone]: https://huggingface.co/datasets/kapanet-dev/rone-stats/blob/5048ba350734aa48fdd2d8fd38847d81016c5ed5/README.md

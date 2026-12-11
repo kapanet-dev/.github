@@ -1,14 +1,14 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# kapanet-dev 공통 작업 규칙
+# KAPANET-DEV 공통 작업 규칙
 
 GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자가 새 저장소, PR, 데이터 릴리스를 준비할 때 쓰는 체크리스트입니다.
-**KAPA가 만든 부분과 가져온 원자료를 구분하고, 병합할 커밋과 배포할 데이터 판본을 각각 검증합니다.**
+**KAPANET-DEV가 만든 부분과 가져온 원자료를 구분하고, 병합할 커밋과 배포할 데이터 판본을 각각 검증합니다.**
 
 각 절의 **운영 결정**은 앞으로 적용할 기준입니다. **확인 근거**는 현재 구현이나 실제 예시이며, 모든 기존 자료가 이미 기준을 충족한다는 뜻은 아닙니다.
 
 ## 1. 무엇에 어떤 라이선스를 붙이나요?
 
-- [ ] KAPA가 권리를 가진 코드·문서·LaTeX 조판 마크업과 데이터 제품의 독자적인 편집·가공·스키마·카드는 **AGPL-3.0-only**로 배포합니다. `-or-later`가 아닙니다.
+- [ ] KAPANET-DEV가 권리를 가진 코드·문서·LaTeX 조판 마크업과 데이터 제품의 독자적인 편집·가공·스키마·카드는 **AGPL-3.0-only**로 배포합니다. `-or-later`가 아닙니다.
 - [ ] 새 저장소에는 [AGPL v3 전문][agpl]과 적용 범위를 둡니다. 원문·원표·수치·정답·그림은 파일 안에 섞여 있어도 원출처의 조건을 따릅니다. 변환이나 집계가 원자료를 재허락할 권리를 만들지 않습니다.
 - [ ] 주석이 가능한 자체 파일의 첫머리에 `SPDX-License-Identifier: AGPL-3.0-only`를 적습니다. Python·YAML은 `#`, LaTeX는 `%`, Markdown은 `<!-- … -->` 주석입니다. 실행 파일은 필요한 shebang을 보존합니다.
 - [ ] HF 카드는 YAML front matter를 맨 앞에 유지합니다. `license: agpl-3.0`은 Hub 표기입니다. 본문 `라이선스` 절에는 `AGPL-3.0-only`의 대상과 원자료 조건을 나눠 씁니다. CSV·Parquet에는 주석 행을 끼워 넣지 않습니다.
@@ -141,7 +141,7 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 
 ## English summary
 
-License KAPA’s own code, markup, documentation, data processing, compilation, schemas and cards under **AGPL-3.0-only**. Keep source terms and attribution intact. Display the bilingual unofficial notice at every public entry point.
+License KAPANET-DEV’s own code, markup, documentation, data processing, compilation, schemas and cards under **AGPL-3.0-only**. Keep source terms and attribution intact. Display the bilingual unofficial notice at every public entry point.
 Merge only a tested head with completed Codex code and security reviews and resolved threads. Pin dataset revisions, verify hashes, and leave runtime-owned repositories to their release pipelines. Never accept an answer change without independent review.
 
 [agpl]: https://www.gnu.org/licenses/agpl-3.0.html

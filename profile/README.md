@@ -7,7 +7,7 @@
 
 감정평가 학습과 실무를 위한 공개 자료·도구를 만듭니다.
 
-**시작하기:** [kapanet-dev.github.io](https://kapanet-dev.github.io/)에서 역할(수험·실무·AI 도구 사용·개발)에 맞는 안내를 고르세요. 기본 로컬 MCP `kapa`는 [kapa_mcp 안내](https://kapanet-dev.github.io/kapa_mcp/)대로 설치합니다. 서울 아파트 거래 조회 MCP `kapa-data`는 **선택**이며 `kapa`와 별도로 [kapa_runtime 안내](https://github.com/kapanet-dev/kapa_runtime#로컬-데이터-조회-mcp)에 따라 등록합니다. 없어도 `kapa`는 그대로 동작하고, 두 서버는 서로 호출하거나 자격증명을 공유하지 않습니다.
+**시작하기:** [kapanet-dev.github.io](https://kapanet-dev.github.io/)에서 역할(수험·실무·AI 도구 사용·개발)에 맞는 안내를 고르세요. 기본 로컬 MCP `kapa`는 [kapa_mcp 안내](https://kapanet-dev.github.io/kapa_mcp/)대로 설치합니다. 아파트 거래 조회 MCP `kapa-data`는 **선택**이며 `kapa`와 별도로 [kapa_runtime 안내](https://github.com/kapanet-dev/kapa_runtime#로컬-데이터-조회-mcp)에 따라 등록합니다. 없어도 `kapa`는 그대로 동작하고, 두 서버는 서로 호출하거나 자격증명을 공유하지 않습니다.
 
 [기여·데이터 이용을 위한 공통 규칙](https://github.com/kapanet-dev/.github/blob/main/CONVENTIONS.md)
 
@@ -18,7 +18,7 @@
 - [kapa_exam](https://github.com/kapanet-dev/kapa_exam) — 감정평가사 1차·2차 시험 기출문제.
 - [kapa_knowledge](https://github.com/kapanet-dev/kapa_knowledge) — 감정평가 관련 지식과 출처.
 - [kapa_mcp](https://github.com/kapanet-dev/kapa_mcp) — 감정평가 자료를 로컬 AI 도구에 연결하는 MCP 서버.
-- [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime) — 공공 실거래 데이터 수집·검증 런타임과 선택 거래 조회 MCP `kapa-data`.
+- [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime) — 공공 실거래 데이터 수집·검증 런타임과 선택 거래 조회 MCP `kapa-data`. 전국을 대상으로 서울부터 수집을 시작했습니다. 부산 등 현재 조회할 수 있는 지역과 계약월은 `get_data_coverage`로 확인하세요.
 - [kapa_skills](https://github.com/kapanet-dev/kapa_skills) — 감정평가 관련 스킬과 안내.
 - [kapanet-dev.github.io](https://github.com/kapanet-dev/kapanet-dev.github.io) — 허브(통합 문서) 사이트 소스.
 

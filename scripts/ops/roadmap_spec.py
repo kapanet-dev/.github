@@ -67,6 +67,7 @@ EPICS = {
             ('kapa_runtime', None, None, 4),
             ('kapa_runtime', None, None, 3),
             ('kapa_runtime', None, None, 30),
+            ('kapa_runtime', None, None, 81),
             ('kapa_runtime', '누적 스택(#10, #12–#17) Codex 지적 해소와 원자적 병합',
              '스택 PR의 미해결 Codex 스레드를 정리(수정·무효 답변)하고 Windows 분할 CI 통과 후 `gh stack merge`로 병합한다. '
              '이어서 #11·#17(카드)을 재대상화해 병합한다.', None),
@@ -151,8 +152,7 @@ kapa_mcp 0.2를 MCPB 번들로 정식 배포하고 Claude·Codex 양쪽 설치·
         'children': [
             ('kapa_mcp', 'MCPB rc.2 빌드: UNC 경로 필터 수정(#16) 포함',
              '#16 병합 후 번들 재빌드, 36/36 등 LaTeX 문항 조회 회귀 확인, 사전 릴리스 게시.', None),
-            ('kapa_mcp', '변경 기록 도구: 목록 항목에서 시작한 코드 펜스 인식',
-             'kapa_knowledge#3에서 고친 펜스 인식 버그가 이 저장소 `tools/changelog_fragments.py`에도 있다. 수정과 회귀 시험을 이식한다.', None),
+            ('kapa_mcp', None, None, 21),
             ('kapa_mcp', None, None, 6),
             ('kapa_mcp', None, None, 7),
             ('kapa_mcp', None, None, 5),

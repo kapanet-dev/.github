@@ -14,7 +14,7 @@
 ## 공개 저장소
 
 - [.github](https://github.com/kapanet-dev/.github) — 공통 기여 안내, 프로필과 재사용 워크플로.
-- [agent-kit](https://github.com/kapanet-dev/agent-kit) — 에이전트 초기 설정과 범용 스킬.
+- [agent-kit](https://github.com/kapanet-dev/agent-kit) — 에이전트 초기 설정, 범용 스킬과 [도구 목록](https://github.com/kapanet-dev/agent-kit/tree/main/tools).
 - [kapa_exam](https://github.com/kapanet-dev/kapa_exam) — 감정평가사 1차·2차 시험 기출문제.
 - [kapa_knowledge](https://github.com/kapanet-dev/kapa_knowledge) — 감정평가 관련 지식과 출처.
 - [kapa_mcp](https://github.com/kapanet-dev/kapa_mcp) — 감정평가 자료를 로컬 AI 도구에 연결하는 MCP 서버.

@@ -50,8 +50,8 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 **새 저장소 연결 순서** — 어느 단계라도 빠지면 `--auto`를 쓰지 않습니다.
 
 1. 저장소 CI를 만들고 `main` 대상 PR에서 필수 검사 이름을 확인합니다.
-2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치에 연결합니다. `uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@<pinned SHA>`의 참조는 검토된 **전체 40자리 SHA**로 바꿉니다.
-3. 시험 PR에서 head의 `pending` → `success`, 미해결 지적의 차단과 발행 주체를 확인합니다. branch ruleset을 적용한 뒤 [브랜치 적용 규칙][rules]에서 필수 검사와 스레드 조건을 다시 확인합니다.
+2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치의 `.github/workflows/codex-gate.yml`로 복사합니다. `pull_request_target`의 네 이벤트 `[opened, synchronize, reopened, ready_for_review]`와 댓글·예약·수동 실행 설정을 유지합니다. 중앙 구현을 갱신할 때는 병합 후 검토된 전체 40자리 SHA로 [중앙 호출부](.github/workflows/codex-review.yml)와 템플릿을 함께 갱신하고, 기존 저장소에도 별도 PR로 반영합니다.
+3. 시험 PR을 초안에서 검토 가능 상태로 전환해 게이트가 다시 실행되는지 확인하고, head의 `pending` → `success`, 미해결 지적의 차단과 발행 주체를 확인합니다. branch ruleset을 적용한 뒤 [브랜치 적용 규칙][rules]에서 필수 검사와 스레드 조건을 다시 확인합니다.
 4. 검토 증거가 부족한 PR을 자동으로 병합하지 않도록 한 뒤에만 자동 병합을 사용합니다. 게이트 이상 시 자동 병합을 중지하고 caller를 고칩니다. 필수 검사를 빼지 않습니다.
 
 **운영 결정:** 예외 없이 코드·보안 검토 후 squash 병합, 병합 브랜치 삭제. **확인 근거:** [기여 안내](CONTRIBUTING.md) · [게이트 계약](docs/codex-gate.md) · [중앙 구현](.github/workflows/codex-gate.yml) · [활성 ruleset 목록][rulesets].

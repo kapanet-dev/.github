@@ -31,7 +31,7 @@ class WorkflowTests(unittest.TestCase):
         start, permissions, jobs = (lines.index(key) for key in ('on:', 'permissions:', 'jobs:'))
         self.assertEqual(lines[start + 1:permissions], [
             '  pull_request_target:',
-            '    types: [opened, synchronize, reopened]',
+            '    types: [opened, synchronize, reopened, ready_for_review]',
             '  issue_comment:',
             '    types: [created, edited]',
             '  schedule:',
@@ -45,6 +45,15 @@ class WorkflowTests(unittest.TestCase):
             '  statuses: write',
             '  pull-requests: read',
         ])
+
+    def test_central_caller_matches_template(self):
+        central = (ROOT / '.github/workflows/codex-review.yml').read_text(encoding='utf-8').splitlines()
+        template = (ROOT / 'templates/codex-gate.yml').read_text(encoding='utf-8').splitlines()
+        expected = template[template.index('on:'):]
+        expected.remove('  contents: read')
+        expected.remove('  issues: read')
+        self.assertEqual(central[central.index('on:'):], expected)
+        self.assertRegex(central[-1], r'^    uses: kapanet-dev/\.github/\.github/workflows/codex-gate\.yml@[0-9a-f]{40}$')
 
 
 class RuleTests(unittest.TestCase):

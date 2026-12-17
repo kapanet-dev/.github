@@ -9,6 +9,8 @@
 
 **시작하기:** [kapanet-dev.github.io](https://kapanet-dev.github.io/)에서 역할(수험·실무·AI 도구 사용·개발)에 맞는 안내를 고르세요. 기본 로컬 MCP `kapa`는 [kapa_mcp 안내](https://kapanet-dev.github.io/kapa_mcp/)대로 설치합니다. 아파트 거래 조회 MCP `kapa-data`는 **선택**이며 `kapa`와 별도로 [kapa_runtime 안내](https://github.com/kapanet-dev/kapa_runtime#로컬-데이터-조회-mcp)에 따라 등록합니다. 없어도 `kapa`는 그대로 동작하고, 두 서버는 서로 호출하거나 자격증명을 공유하지 않습니다.
 
+[현행 구조와 저장소별 구현·제안 기능](https://github.com/kapanet-dev/.github/blob/main/docs/architecture.md)
+
 [기여·데이터 이용을 위한 공통 규칙](https://github.com/kapanet-dev/.github/blob/main/CONVENTIONS.md)
 
 ## 공개 저장소

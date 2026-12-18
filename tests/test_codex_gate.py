@@ -49,14 +49,9 @@ class WorkflowTests(unittest.TestCase):
     def test_central_caller_matches_template(self):
         central = (ROOT / '.github/workflows/codex-review.yml').read_text(encoding='utf-8').splitlines()
         template = (ROOT / 'templates/codex-gate.yml').read_text(encoding='utf-8').splitlines()
-        self.assertEqual(central[central.index('on:'):central.index('permissions:')],
-                         template[template.index('on:'):template.index('permissions:')])
-        self.assertEqual(central[central.index('permissions:') + 1:central.index('jobs:')],
-                         ['  statuses: write', '  pull-requests: read'])
-        self.assertEqual(central[central.index('jobs:'):-1], template[template.index('jobs:'):-1])
+        self.assertEqual(central[central.index('on:'):-1], template[template.index('on:'):-1])
         uses = '    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@'
-        self.assertEqual(central[-1], uses + '1628dfbffb26e8e8e3c2b4eddf600e3095196acc')
-        # The public pin lacks the issues read scope needed for private reactions.
+        self.assertEqual(central[-1], uses + '9ebe2b50448764d2c67d547f8b86834c19054362')
         self.assertEqual(template[-1], uses + '54b1b2d643f68f1f52005fcddf56779e42b50dab')
 
 

@@ -50,7 +50,7 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 **새 저장소 연결 순서** — 어느 단계라도 빠지면 `--auto`를 쓰지 않습니다.
 
 1. 저장소 CI를 만들고 `main` 대상 PR에서 필수 검사 이름을 확인합니다.
-2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치의 `.github/workflows/codex-gate.yml`로 복사합니다. `pull_request_target`의 네 이벤트 `[opened, synchronize, reopened, ready_for_review]`와 댓글·예약·수동 실행 설정을 유지합니다. 공개 전용 [중앙 호출부](.github/workflows/codex-review.yml)는 `1628dfb`를 사용합니다. 공용 템플릿은 비공개 저장소도 지원하는 [#39](https://github.com/kapanet-dev/.github/pull/39)의 `54b1b2d`를 사용합니다. 갱신 시 각 호출부와 대상 워크플로의 권한을 대조하고 검토된 전체 40자리 SHA를 고정합니다. 기존 저장소는 별도 PR로 갱신합니다.
+2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치의 `.github/workflows/codex-gate.yml`로 복사합니다. `pull_request_target`의 네 이벤트 `[opened, synchronize, reopened, ready_for_review]`와 댓글·예약·수동 실행 설정을 유지합니다. [중앙 호출부](.github/workflows/codex-review.yml)는 `9ebe2b5`를 사용합니다. 공용 템플릿은 비공개 저장소도 지원하는 [#39](https://github.com/kapanet-dev/.github/pull/39)의 `54b1b2d`를 사용합니다. 두 호출부 모두 `contents: read`와 `issues: read`를 유지합니다. 갱신 시 각 호출부와 대상 워크플로의 권한을 대조하고 검토된 전체 40자리 SHA를 고정합니다. 기존 저장소는 별도 PR로 갱신합니다.
 3. 시험 PR을 초안에서 검토 가능 상태로 전환해 게이트가 다시 실행되는지 확인하고, head의 `pending` → `success`, 미해결 지적의 차단과 발행 주체를 확인합니다. branch ruleset을 적용한 뒤 [브랜치 적용 규칙][rules]에서 필수 검사와 스레드 조건을 다시 확인합니다.
 4. 검토 증거가 부족한 PR을 자동으로 병합하지 않도록 한 뒤에만 자동 병합을 사용합니다. 게이트 이상 시 자동 병합을 중지하고 caller를 고칩니다. 필수 검사를 빼지 않습니다.
 

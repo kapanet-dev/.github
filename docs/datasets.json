@@ -3,11 +3,11 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-1st",
-      "observed_revision": "2a2e2c329c55cd0d269de613559e5098629fd73f",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/2a2e2c329c55cd0d269de613559e5098629fd73f",
+      "observed_revision": "2e972ae65138acbaf5be4ee6a4ed0a584ed65f29",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/2e972ae65138acbaf5be4ee6a4ed0a584ed65f29",
       "sha256": {
-        "README.md": "395e6d918d6149481a2488f37d8ea8434f5103e9ffb228c43deb6e42f63cf490",
-        "provenance.json": "93b8549859aa71182cf3bdce8935f3ee24997aa1b6b2bc9cbcb93f26e1b8de6f",
+        "README.md": "c1a6fcddbcdea59f328481db279b625d2f34cd8ad4fa0b0f221556994784444e",
+        "provenance.json": "c0e92cb62a797b7ae3c510c6d1b56ddc67d6b683d747fd47d860487514099065",
         "stats/current/manifest.json": "9920f61eed7a9221e2132fc1e9e6f9279446038a0d680e8f45c9fc90ed160245",
         "v3/provenance.json": "4483ba76865ed5fdcb5b4595b8f4f442aec992e9a61bd9910876526bfdce6790"
       }
@@ -15,11 +15,11 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-2nd",
-      "observed_revision": "0baf8d51b2d02df230f85e1ff854262783f605a1",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/0baf8d51b2d02df230f85e1ff854262783f605a1",
+      "observed_revision": "a31d9f261b0b9b56cbdff69264792f379b4a4aae",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/a31d9f261b0b9b56cbdff69264792f379b4a4aae",
       "sha256": {
-        "README.md": "3cb697a40f557b9adb3a7bc8abc8a44048bb4e4618544444bfd6cf901f734391",
-        "provenance.json": "5f67276f286304219e87873fa4a20d67dca3c3610c230e3e763b99f25455be45",
+        "README.md": "c364afa64761c89b0d5a161871f630eb3640d83b1a990758fcbc17b1e45fd941",
+        "provenance.json": "3a961952b18a564f1663c05a49a8b01269730536a6811e4857496f0bba300e0d",
         "stats/current/manifest.json": "9920f61eed7a9221e2132fc1e9e6f9279446038a0d680e8f45c9fc90ed160245",
         "v3/provenance.json": "7ec35f0c8dadedae6964044012db3f285d8f8a80f009e44b1c1b691523c673c3"
       }
@@ -37,10 +37,10 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_runtime",
       "id": "kapanet-dev/kapa-market-stats",
-      "observed_revision": "425d21f37bcdbf300b953dd23613ef54d8113e80",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-market-stats/tree/425d21f37bcdbf300b953dd23613ef54d8113e80",
+      "observed_revision": "236d40b33f784b8622abb00011d6441203fe144f",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-market-stats/tree/236d40b33f784b8622abb00011d6441203fe144f",
       "sha256": {
-        "README.md": "46a7fe67f1faf77e851107d2ed53b919405c297d5d96a6af995b262aa7d8ee29",
+        "README.md": "96eb3d03eb2c6f4bff29cf950278652634278a159440d3665b0edd98be66af01",
         "provenance.json": "dfd4b0f0cbd0e9cd72e301f0ebd7df4e4b0ca34f18d72f513507aa7255acf7a6"
       }
     },

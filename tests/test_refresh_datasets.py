@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+import importlib.util
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import refresh_datasets as catalog
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "refresh_datasets.py"
+spec = importlib.util.spec_from_file_location("refresh_datasets", SCRIPT)
+catalog = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(catalog)
 
 
 class CatalogTests(unittest.TestCase):

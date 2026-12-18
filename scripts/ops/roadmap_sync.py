@@ -86,60 +86,76 @@ class Roadmap:
             )
             self.issues[repo][title] = [new]
             return new
+        preserve = self.spec.get("PRESERVE_EXISTING", False)
+        current = {x["name"] for x in have.get("labels", [])}
+        occupied = {name.partition(":")[0] for name in current}
         path = f"{base}/{have['number']}"
         missing = [
             label
             for label in labels
-            if label not in {x["name"] for x in have.get("labels", [])}
+            if label not in current
+            and not (
+                preserve
+                and label.partition(":")[0] in occupied & {"priority", "area", "type"}
+            )
         ]
         if missing:
             self.write(f"{path}/labels", "POST", {"labels": missing})
         milestone = (have.get("milestone") or {}).get("number")
         patch = {}
-        if ms is None or milestone != ms:
+        if milestone is None or (not preserve and milestone != ms):
             patch["milestone"] = ms
-        if body is not None and have.get("body") != body:
+        if (
+            body is not None
+            and have.get("body") != body
+            and (not preserve or not have.get("body"))
+        ):
             patch["body"] = body
         if patch:
             self.write(path, "PATCH", patch)
         return have
 
-    def sync(self):
-        for repo in dict.fromkeys(self.spec["LABEL_REPOS"]):
-            self.ensure_labels(repo)
-        for key, epic in self.spec["EPICS"].items():
-            labels = self.spec["EPIC_LABELS"][key]
-            children = [
-                (repo, self.ensure_issue(repo, title, body, key, labels, existing))
-                for repo, title, body, existing in epic["children"]
-            ]
+    def sync_group(self, key, group, parent_labels):
+        children = [
+            (
+                repo,
+                self.ensure_issue(
+                    repo, title, body, key, self.spec["EPIC_LABELS"][key], existing
+                ),
+            )
+            for repo, title, body, existing in group.get("children", [])
+        ]
+        body = group["body"]
+        if key != "M0" and "## 하위 이슈" not in body:
             lines = [
                 f"- [ ] {self.owner}/{repo}#{child['number'] or '<new>'} {child['title']}"
                 for repo, child in children
             ]
-            body = epic["body"].strip() + "\n\n## 하위 이슈\n" + "\n".join(lines) + "\n"
-            parent = self.ensure_issue(
-                ".github", epic["title"], body, key, ("type:epic", labels[1])
-            )
-            path = self.endpoint(
-                ".github", f"issues/{parent['number'] or '<new>'}/sub_issues"
-            )
-            linked = (
-                {s["id"] for s in self.gh.pages(path)} if parent["number"] else set()
-            )
-            for _, child in children:
-                if child["id"] not in linked:
-                    self.write(path, "POST", {"sub_issue_id": child["id"]})
-                    if child["id"] is not None:
-                        linked.add(child["id"])
-            print(
-                f"{key}: epic .github#{parent['number'] or '<new>'}, {len(children)} children"
-            )
-        h = self.spec["HANDOFF"]
-        handoff = self.ensure_issue(
-            ".github", h["title"], h["body"], "M0", ("roadmap", "type:docs")
+            body = body.strip() + "\n\n## 하위 이슈\n" + "\n".join(lines) + "\n"
+        parent = self.ensure_issue(
+            ".github", group["title"], body, key, parent_labels, group.get("number")
         )
-        print("handoff .github#", handoff["number"] or "<new>")
+        path = self.endpoint(
+            ".github", f"issues/{parent['number'] or '<new>'}/sub_issues"
+        )
+        linked = (
+            {s["id"] for s in self.gh.pages(path)}
+            if children and parent["number"]
+            else set()
+        )
+        for _, child in children:
+            if child["id"] not in linked:
+                self.write(path, "POST", {"sub_issue_id": child["id"]})
+                if child["id"] is not None:
+                    linked.add(child["id"])
+        print(f"{key}: .github#{parent['number'] or '<new>'}, {len(children)} children")
+
+    def sync(self):
+        for repo in dict.fromkeys(self.spec["LABEL_REPOS"]):
+            self.ensure_labels(repo)
+        for key, epic in self.spec["EPICS"].items():
+            self.sync_group(key, epic, ("type:epic", self.spec["EPIC_LABELS"][key][1]))
+        self.sync_group("M0", self.spec["HANDOFF"], ("roadmap", "type:docs"))
 
 
 def main():

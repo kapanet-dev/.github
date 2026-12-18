@@ -132,6 +132,77 @@ class OperatorTests(unittest.TestCase):
 
 
 class RoadmapSpecTests(unittest.TestCase):
+    def test_numbered_roadmap(self):
+        groups = {"M0": roadmap_spec.HANDOFF, **roadmap_spec.EPICS}
+        seen = {}
+        for key, number in enumerate([12, 5, 6, 7, 8, 9, 10, 11, 21, 27]):
+            group = groups[f"M{key}"]
+            self.assertEqual(group["number"], number)
+            for repo, _, body, child in group["children"]:
+                self.assertIsInstance(child, int)
+                self.assertIsNone(body)
+                self.assertNotIn((repo, child), seen)
+                seen[repo, child] = number
+        for pair, parent in [
+            (("kapa_exam", 20), 8),
+            (("kapa_runtime", 81), 6),
+            ((".github", 59), 12),
+            ((".github", 24), 21),
+        ]:
+            self.assertEqual(seen[pair], parent)
+
+    def test_renamed_issues_only_link_once(self):
+        gh = Mock()
+        links = {}
+
+        def pages(path):
+            if path.endswith("/sub_issues"):
+                return links.get(path, [])
+            if path.endswith("/labels"):
+                return [{"name": name} for name in roadmap_spec.LABELS]
+            self.assertTrue(path.endswith("/milestones?state=all"))
+            return [
+                {"title": v[0], "number": i}
+                for i, v in enumerate(roadmap_spec.MILESTONES.values(), 1)
+            ]
+
+        def api(path, *, method="GET", payload=None):
+            if method == "POST":
+                self.assertTrue(path.endswith("/sub_issues"))
+                links.setdefault(path, []).append({"id": payload["sub_issue_id"]})
+                return {}
+            self.assertEqual(method, "GET")
+            return {
+                "number": int(path.split("/")[-1]),
+                "id": path,
+                "title": "renamed",
+                "body": "new notes [x]",
+                "labels": [
+                    {"name": n}
+                    for n in (
+                        "type:custom",
+                        "priority:custom",
+                        "area:custom",
+                        "roadmap",
+                    )
+                ],
+                "milestone": {"number": 999},
+            }
+
+        gh.api.side_effect = api
+        gh.pages.side_effect = pages
+        for _ in range(2):
+            Roadmap(gh, "example", vars(roadmap_spec), False).sync()
+        for group in [roadmap_spec.HANDOFF, *roadmap_spec.EPICS.values()]:
+            path = f"repos/example/.github/issues/{group['number']}/sub_issues"
+            self.assertEqual(
+                links[path],
+                [
+                    {"id": f"repos/example/{repo}/issues/{n}"}
+                    for repo, _, _, n in group["children"]
+                ],
+            )
+
     def test_m8_m9_present(self):
         for key in ("M8", "M9"):
             self.assertIn(key, roadmap_spec.MILESTONES)
@@ -140,7 +211,9 @@ class RoadmapSpecTests(unittest.TestCase):
         self.assertEqual(len(roadmap_spec.EPICS["M9"]["children"]), 21)
 
     def test_epic_labels_match_milestones(self):
-        self.assertEqual(set(roadmap_spec.EPIC_LABELS), set(roadmap_spec.EPICS))
+        self.assertEqual(
+            set(roadmap_spec.EPIC_LABELS), set(roadmap_spec.EPICS) | {"M0"}
+        )
         self.assertEqual(
             set(roadmap_spec.EPICS) - set(roadmap_spec.MILESTONES) - {"M0"}, set()
         )

@@ -16,57 +16,41 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Check changed Python with Ruff
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Check all tracked Python with Ruff
         shell: bash
+        env:
+          RAYON_NUM_THREADS: '1'
         run: |
-          # BEGIN changed-python
+          # BEGIN tracked-python
           set -euo pipefail
-          base=${BASE:-}
-          head=${HEAD_SHA:-HEAD}
-          if [[ ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
-            base=$(git merge-base "${BASE:?}" "$head")
-          elif [[ -z $base ]]; then
-            base=$(git rev-parse "$head^")
-          elif [[ $base == 0000000000000000000000000000000000000000 ]]; then
-            base=$(git hash-object -t tree /dev/null)
-          fi
-
-          changes=$(mktemp)
-          trap 'rm -f "$changes"' EXIT
-          git diff --raw -z --no-abbrev --no-renames --diff-filter=AMT \
-            "$base" "$head" -- '*.py' > "$changes"
-
-          ready=false
-          result=0
-          while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+          index=$(mktemp)
+          trap 'rm -f "$index"' EXIT
+          git ls-files --stage -z -- '*.py' '*.pyi' > "$index"
+          files=()
+          while IFS= read -r -d '' entry; do
+            case "$entry" in
+              100644\ *|100755\ *) ;;
+              *) continue ;;  # Symlinks and submodules are not source files.
+            esac
+            path=${entry#*$'\t'}
             case "/$path/" in
-              */generated/*|*/_generated/*|*/frozen/*|*/snapshots/*|*/fixtures/*|*/vendor/*|*/data/*|*/originals/*|*/tests/golden/*|*_pb2.py/|*.generated.py/) continue ;;
+              */generated/*|*/_generated/*|*/frozen/*|*/snapshots/*|*/vendor/*|*/third_party/*|*/originals/*|*_pb2.py/|*.generated.py/|*_pb2.pyi/|*.generated.pyi/) continue ;;
             esac
-            case "$path" in
-              scripts/*|tests/*) ;;
-              *) continue ;;
-            esac
-            read -r _ mode _ blob _ <<< "$meta"
-            [[ $mode == 100644 || $mode == 100755 ]] || continue
-            if [[ $ready == false ]]; then
-              python -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: 'ruff==0.14.10'
-              ready=true
-            fi
-            # Inspect immutable Git blobs, never import or follow a path from the PR.
-            printf 'Checking %q\n' "$path"
-            args=(--isolated --no-cache --stdin-filename "$path" -)
-            git cat-file blob "$blob" | python -I -m ruff check --output-format concise "${args[@]}" || result=1
-            git cat-file blob "$blob" | python -I -m ruff format --check "${args[@]}" || result=1
-          done < "$changes"
-          exit "$result"
-          # END changed-python
+            [[ -f "$path" && ! -L "$path" ]] || exit 1
+            files+=("./$path")
+          done < "$index"
+          if (( ${#files[@]} )); then
+            python -I -m pip --isolated install --disable-pip-version-check --only-binary=:all: 'ruff==0.14.10'
+            args=(--isolated --target-version py312 --no-cache -- "${files[@]}")
+            result=0
+            python -I -m ruff check --output-format concise "${args[@]}" || result=1
+            python -I -m ruff format --check "${args[@]}" || result=1
+            exit "$result"
+          fi
+          # END tracked-python
       - name: Run unit tests for trusted branches
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: python -I -B -m unittest discover -s tests -v

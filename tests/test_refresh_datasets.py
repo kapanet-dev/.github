@@ -21,11 +21,12 @@ class CatalogTests(unittest.TestCase):
         self.rows = []
         self.responses = {}
         for name, (_, files) in catalog.EXPECTED.items():
-            row = dict(id=name, sha="a"*40, private=False, gated=False)
+            row = dict(id=name, sha="a" * 40, private=False, gated=False)
             self.rows.append(row)
             paths = ["README.md", *files]
             self.responses["api/datasets/" + name] = dict(
-                row, siblings=[dict(rfilename=p) for p in paths])
+                row, siblings=[dict(rfilename=p) for p in paths]
+            )
             for path in paths:
                 self.responses[f"datasets/{name}/raw/{row['sha']}/{path}"] = b'{"ok":1}'
         self.responses[catalog.LIST] = self.rows
@@ -68,11 +69,13 @@ class CatalogTests(unittest.TestCase):
 
     def test_changed_head(self):
         original = self.read
+
         def changing(path):
             data = original(path)
             if path == self.first:
-                self.responses[path]["sha"] = "b"*40
+                self.responses[path]["sha"] = "b" * 40
             return data
+
         self.read = changing
         self.rejected()
 

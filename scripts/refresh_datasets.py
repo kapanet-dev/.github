@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Refresh the public dataset catalog using anonymous HTTPS only."""
+
 import argparse
 import json
 import os
@@ -29,27 +30,43 @@ def require(ok, label):
 
 def fetch(path):
     limit = (16 if path.startswith("api/") else 2) * 1024**2
-    with urllib.request.urlopen("https://huggingface.co/" + path, timeout=30) as response:
-        require(response.status == 200 and "rel=\"next\"" not in response.headers.get("Link", ""),
-                "partial response " + path)
+    with urllib.request.urlopen(
+        "https://huggingface.co/" + path, timeout=30
+    ) as response:
+        require(
+            response.status == 200
+            and 'rel="next"' not in response.headers.get("Link", ""),
+            "partial response " + path,
+        )
         data = response.read(limit + 1)
-        require(0 < len(data) <= limit and int(response.headers.get("Content-Length", len(data))) == len(data),
-                "invalid length " + path)
+        require(
+            0 < len(data) <= limit
+            and int(response.headers.get("Content-Length", len(data))) == len(data),
+            "invalid length " + path,
+        )
         return data
 
 
 def head(row):
     name = row["id"]
-    require(name in EXPECTED and row["private"] is False and row["gated"] is False
-            and row.get("disabled", False) is False and re.fullmatch("[0-9a-f]{40}", row["sha"]),
-            "unexpected or unavailable dataset " + name)
+    require(
+        name in EXPECTED
+        and row["private"] is False
+        and row["gated"] is False
+        and row.get("disabled", False) is False
+        and re.fullmatch("[0-9a-f]{40}", row["sha"]),
+        "unexpected or unavailable dataset " + name,
+    )
     return row["sha"]
 
 
 def inventory(read):
     rows = json.loads(read(LIST))
     heads = {row["id"]: head(row) for row in rows}
-    require(len(rows) == len(EXPECTED) and heads.keys() == EXPECTED.keys(), "inventory drift")
+    require(
+        len(rows) == len(EXPECTED) and heads.keys() == EXPECTED.keys(),
+        "inventory drift",
+    )
     return heads
 
 
@@ -57,8 +74,11 @@ def inspect_repo(read, name, revision, files):
     row = json.loads(read("api/datasets/" + name))
     require(row["id"] == name and head(row) == revision, "head changed " + name)
     paths = [item["rfilename"] for item in row["siblings"]]
-    selected = [p for p in paths if p == "README.md" or
-                re.search("manifest|provenance", p, re.I)]
+    selected = [
+        p
+        for p in paths
+        if p == "README.md" or re.search("manifest|provenance", p, re.I)
+    ]
     require(sorted(selected) == sorted(files), "metadata drift " + name)
 
 
@@ -78,21 +98,36 @@ def generate(read=fetch):
                 require(isinstance(obj, dict) and obj, "invalid " + path)
             else:
                 content = data.decode().strip()
-                require(content and not content.startswith(("version https://git-lfs", "<!DOCTYPE html")),
-                        "invalid README")
+                require(
+                    content
+                    and not content.startswith(
+                        ("version https://git-lfs", "<!DOCTYPE html")
+                    ),
+                    "invalid README",
+                )
             if path == PAIR:
                 manifests.append(data)
             hashes[path] = sha256(data).hexdigest()
-        entries.append(dict(id=name, observed_revision=revision,
-                            revision_url=f"https://huggingface.co/{base}/tree/{revision}",
-                            github_source="https://github.com/kapanet-dev/" + source,
-                            sha256=hashes))
-    require(len(manifests) == 2 and manifests[0] == manifests[1], "mixed exam manifests")
+        entries.append(
+            dict(
+                id=name,
+                observed_revision=revision,
+                revision_url=f"https://huggingface.co/{base}/tree/{revision}",
+                github_source="https://github.com/kapanet-dev/" + source,
+                sha256=hashes,
+            )
+        )
+    require(
+        len(manifests) == 2 and manifests[0] == manifests[1], "mixed exam manifests"
+    )
     for name, (_, metadata) in EXPECTED.items():
         inspect_repo(read, name, heads[name], ("README.md", *metadata))
     require(inventory(read) == heads, "inventory changed")
-    result = dict(schema_version=1, datasets=entries,
-                  verified=dict(exam_manifest_path=PAIR, exam_manifests_byte_identical=True))
+    result = dict(
+        schema_version=1,
+        datasets=entries,
+        verified=dict(exam_manifest_path=PAIR, exam_manifests_byte_identical=True),
+    )
     return (json.dumps(result, indent=2, sort_keys=True) + "\n").encode()
 
 

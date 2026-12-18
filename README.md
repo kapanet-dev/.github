@@ -21,6 +21,7 @@
 | 찾는 내용 | 위치 |
 | --- | --- |
 | 저장소 공통 기여 양식과 정책 | [이슈](.github/ISSUE_TEMPLATE) · [토론](.github/DISCUSSION_TEMPLATE) · [기여](CONTRIBUTING.md) · [보안](SECURITY.md) · [PR](PULL_REQUEST_TEMPLATE.md) |
+| 시험·시장 자료 분류 | [분류 기준과 갱신 절차](docs/classification.md) |
 | 작업 전 확인할 계정 공통 규칙 | [데이터 라이선스·병합·배포 체크리스트](CONVENTIONS.md) |
 | 계정 소개 | [프로필 README](profile/README.md) |
 | 공개 저장소 트래픽 집계 연결과 배지 | [트래픽 운영 안내](docs/traffic.md) |

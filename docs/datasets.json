@@ -3,24 +3,24 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-1st",
-      "observed_revision": "c840fc0352f72ee6e466188ef26723fa6e152fab",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/c840fc0352f72ee6e466188ef26723fa6e152fab",
+      "observed_revision": "f76397d3821a0d3992495abd0057f6ebd644cd3c",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/f76397d3821a0d3992495abd0057f6ebd644cd3c",
       "sha256": {
-        "README.md": "7ed808f1d5cf37c76641d1b52b200560509cca45945038bf5c991d869208d926",
-        "provenance.json": "57367e97813935276642801c981dfdfade3e172917e3d6845d120e6882d3d66d",
-        "stats/current/manifest.json": "85b9bccfc2987b7d90573cfaecf9e5b21aedf79187c545d0bd7e8f563efd062b",
+        "README.md": "cf7fa6ba4d4cd45819396b47dde649dba72b4ae02732bc6caaaeac5b7e4efcaa",
+        "provenance.json": "f56d105d1c4c9df68ce47c45243e8a804eaac0c3cfd79d2647b9430f8709881b",
+        "stats/current/manifest.json": "fc3ec8e25904573b83b934d4f1f7c9acb72319df28b5ed63f04579f975728f7d",
         "v3/provenance.json": "4483ba76865ed5fdcb5b4595b8f4f442aec992e9a61bd9910876526bfdce6790"
       }
     },
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-2nd",
-      "observed_revision": "76e5cdf0f3e6c0f1b741bee97b909b3dd93fa859",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/76e5cdf0f3e6c0f1b741bee97b909b3dd93fa859",
+      "observed_revision": "9d65c4de1f08c27264f4c195bf0051e44dec5508",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/9d65c4de1f08c27264f4c195bf0051e44dec5508",
       "sha256": {
-        "README.md": "264ee4a44721d05e9e8af63ecdd593e84ea2d4aff1939ae7da4744ab9bb066a9",
-        "provenance.json": "45496f00cc3316c4b4295ab9cea8de51161d7a0297a7e99a5b0c91b7e0805a6e",
-        "stats/current/manifest.json": "85b9bccfc2987b7d90573cfaecf9e5b21aedf79187c545d0bd7e8f563efd062b",
+        "README.md": "60265178de8db36b9e3c5eefbc4e425179b7a44605381e4bbc9f77dcb7fd22a1",
+        "provenance.json": "dca51bceb3e2edc94e77011c494b0db479b19bec0a1d177672b0a845be866883",
+        "stats/current/manifest.json": "fc3ec8e25904573b83b934d4f1f7c9acb72319df28b5ed63f04579f975728f7d",
         "v3/provenance.json": "7ec35f0c8dadedae6964044012db3f285d8f8a80f009e44b1c1b691523c673c3"
       }
     },

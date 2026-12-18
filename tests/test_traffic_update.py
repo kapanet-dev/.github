@@ -118,14 +118,17 @@ class BranchTests(WorkingDirectory):
         self.git('add', '.')
         self.git('commit', '-m', message)
 
+    def advance_main_from_traffic(self, filename, content, message):
+        self.git('update-ref', 'refs/remotes/origin/traffic', 'HEAD')
+        self.git('checkout', 'main')
+        self.write(filename, content)
+        self.commit(message)
+        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+
     def test_create_and_fast_forward(self):
         synchronize('traffic', '.traffic')
         self.assertEqual(self.git('branch', '--show-current'), 'traffic')
-        self.git('update-ref', 'refs/remotes/origin/traffic', 'HEAD')
-        self.git('checkout', 'main')
-        self.write('README', 'new main\n')
-        self.commit('main update')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+        self.advance_main_from_traffic('README', 'new main\n', 'main update')
         expected = self.git('rev-parse', 'HEAD')
         synchronize('traffic', '.traffic')
         self.assertEqual(self.git('rev-parse', 'HEAD'), expected)
@@ -136,11 +139,7 @@ class BranchTests(WorkingDirectory):
         self.git('checkout', '-b', 'traffic')
         self.write(filename, 'counting\n')
         self.commit('counting change')
-        self.git('update-ref', 'refs/remotes/origin/traffic', 'HEAD')
-        self.git('checkout', 'main')
-        self.write(filename, 'main change\n')
-        self.commit('main change')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+        self.advance_main_from_traffic(filename, 'main change\n', 'main change')
 
     def test_data_conflict_keeps_ours_and_merge_parent(self):
         self.diverge('.traffic/views.json')
@@ -160,11 +159,7 @@ class BranchTests(WorkingDirectory):
         synchronize('traffic', '.traffic')
         self.write('.traffic/views.json', '[]\n')
         self.commit('data')
-        self.git('update-ref', 'refs/remotes/origin/traffic', 'HEAD')
-        self.git('checkout', 'main')
-        self.write('README', 'main update\n')
-        self.commit('code')
-        self.git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+        self.advance_main_from_traffic('README', 'main update\n', 'code')
         synchronize('traffic', '.traffic')
         self.assertTrue(Path('.traffic/views.json').exists())
         self.assertEqual(Path('README').read_text(), 'main update\n')

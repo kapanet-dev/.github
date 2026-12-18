@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# Replace CENTRAL_SHA_PLACEHOLDER with the reviewed full central commit SHA.
+# Use a reviewed revision retaining issues and contents read access for private repos.
 # Copy to .github/workflows/codex-gate.yml on the caller's default branch.
 name: Codex review gate
 on:
   pull_request_target:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
   issue_comment:
     types: [created, edited]
   schedule:
@@ -18,4 +18,4 @@ permissions:
 jobs:
   gate:
     if: github.event_name != 'issue_comment' || github.event.issue.pull_request != null
-    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@CENTRAL_SHA_PLACEHOLDER
+    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@54b1b2d643f68f1f52005fcddf56779e42b50dab

@@ -7,7 +7,7 @@
 - **실무자**는 업무별 스킬을 따라 적용 근거와 판본을 확인하고, 필요할 때 시장 데이터를 조회한다.
 - **공통 도구**는 양쪽의 작업을 지원한다. `agent-kit`으로 환경을 준비하고, 스킬로 작업 순서를 정하며, MCP로 자료를 찾는다. 양쪽에서 같은 근거를 쓸 때는 원본의 식별자와 판본을 참조해 대상별 복사본이 서로 달라지는 일을 막는다.
 
-[허브 개편 PR #56](https://github.com/kapanet-dev/kapanet-dev.github.io/pull/56)은 **시험 안내**(`exams.md`), **시장 데이터**(`market-data.md`), **법령·실무기준**(`standards.md`), **스킬**(`skills.md`) 네 경로를 제안한다. 두 대상 모두 필요한 경로를 조합해 이용한다.
+수험생과 실무자는 목적에 따라 [시험 안내](https://kapanet-dev.github.io/exams/), [시장 데이터](https://kapanet-dev.github.io/market-data/), [법령·실무기준](https://kapanet-dev.github.io/standards/), [스킬](https://kapanet-dev.github.io/skills/)을 함께 활용한다.
 
 ## 현행 저장소와 배포 경계
 

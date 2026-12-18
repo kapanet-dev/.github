@@ -408,15 +408,32 @@ class RunTests(unittest.TestCase):
         self.assertEqual(gate.run(self.api, 17), 0)
         self.api.publish.assert_not_called()
 
+    def test_dependabot_requires_review_and_resolved_threads(self):
+        pr = {**PR, 'user': CASES['dependabot']['user']}
+        self.api.comments.return_value = [CLEAN]
+        self.api.threads.side_effect = [[FINDING], []]
+        self.assertEqual(gate.inspect_pr(self.api, pr)[0], 'failure')
+        self.assertEqual(gate.inspect_pr(self.api, pr)[0], 'success')
+
+    def test_nullable_running_reviews(self):
+        for label in ('code', 'security'):
+            state = gate.parse_state(CLEAN['body'])
+            state[label + '_review'].update(status='running', has_any_findings=None,
+                                             has_unresolved_findings=None)
+            self.assertEqual(gate.evaluate(PR, [{**CLEAN, 'body': '<!-- codex-review-state:v1 ' +
+                                                 json.dumps(state) + ' -->'}]),
+                             ('pending', f'Codex {label} review running'))
+
     def test_scan_continues_on_api_error_and_replaces_prior_success(self):
         dependency_pr = {**PR, 'number': 19, 'head': {'sha': 'a' * 40}, 'user': CASES['dependabot']['user']}
         self.api.pulls.return_value = [PR, dependency_pr]
         self.api.pull.side_effect = [dependency_pr]
-        self.api.threads.side_effect = gate.GateError('GitHub GraphQL returned errors')
+        self.api.threads.side_effect = [gate.GateError('GitHub GraphQL returned errors'), []]
+        self.api.comments.side_effect = [[CLEAN], []]
         self.assertEqual(gate.run(self.api, None), 1)
-        self.api.comments.assert_called_once_with(17)
+        self.assertEqual([c.args[0] for c in self.api.comments.call_args_list], [17, 19])
         self.assertEqual([(call.args[0], call.args[1][0]) for call in self.api.publish.call_args_list],
-                         [(HEAD, 'pending'), ('a' * 40, 'success')])
+                         [(HEAD, 'pending'), ('a' * 40, 'pending')])
 
     def test_scheduled_sweep_reevaluates_all_heads_after_thread_resolution(self):
         second_head = 'a' * 40
@@ -441,7 +458,7 @@ class RunTests(unittest.TestCase):
         self.api.pull.side_effect = [PR, dependency_pr]
         self.api.threads.return_value = [copy.deepcopy(FINDING)]
         self.assertEqual(gate.run(self.api, 19), 0)
-        self.api.comments.assert_called_once_with(17)
+        self.assertEqual([c.args[0] for c in self.api.comments.call_args_list], [17, 19])
         self.api.publish.assert_called_once_with(HEAD, ('failure', 'Shared head: not all open PRs cleared the Codex gate'))
 
     def test_closed_or_unselected_pr_posts_nothing(self):

@@ -15,7 +15,6 @@ CONTEXT = 'codex-review'
 REST_BOT = 'chatgpt-codex-connector[bot]'
 REST_BOT_ID = 199175422
 GRAPHQL_BOT = 'chatgpt-codex-connector'
-DEPENDABOT = 'dependabot[bot]'
 SHA = re.compile(r'[0-9a-f]{40}')
 MARKER = re.compile(r'<!--\s*codex-review-state:v1\s+(.*?)\s*-->', re.DOTALL)
 SECURITY_MARKER = re.compile(r'<!--\s*codex-security-review:v1\s+(.*?)\s*-->', re.DOTALL)
@@ -109,14 +108,18 @@ def review_status(review, sha, label):
     if not isinstance(review, dict) or review.get('commit_sha') != sha:
         return 'pending', f'Waiting for {label} review on this head'
     status = review.get('status')
-    unresolved = review.get('has_unresolved_findings')
-    findings = review.get('has_any_findings')
-    if type(unresolved) is not bool or type(findings) is not bool or (unresolved and not findings):
+    unresolved = review.get('has_unresolved_findings', 'missing')
+    findings = review.get('has_any_findings', 'missing')
+    nullable_running = status == 'running' and findings is None and unresolved is None
+    valid_flags = type(unresolved) is bool and type(findings) is bool and (not unresolved or findings)
+    if not (valid_flags or nullable_running):
         return 'pending', f'Invalid {label} review state'
     if unresolved:
         return 'failure', f'Unresolved Codex {label} findings'
     if status == 'failed':
         return 'failure', f'Codex {label} review failed'
+    if status == 'running':
+        return 'pending', f'Codex {label} review running'
     if status != 'completed':
         return 'pending', f'Waiting for completed {label} review'
     return 'success', ''
@@ -196,7 +199,8 @@ def state_decision(comments, sha, repo=None, pr_number=None):
     for blocking in ('failure', 'pending'):
         for result in checks:
             if result[0] == blocking:
-                if result[0] == 'pending' and result == checks[1]:
+                if result[0] == 'pending' and result == checks[1] and (
+                        not isinstance(security, dict) or security.get('status') != 'running'):
                     return ('pending', f'Waiting for security review on {sha[:7]}'), None, False
                 return result, None, False
     return ('success', 'Codex review complete; no unresolved findings'), timestamp(marker['updated_at']), False
@@ -294,8 +298,6 @@ def extra_signals(sha, comments, reactions, reviews):
 
 def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=None):
     comments = tuple(comments)
-    if pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot':
-        return 'success', 'Dependabot: Codex review not required'
     sha = head_sha(pr)
     thread = thread_status(threads)
     repo = (pr.get('base', {}).get('repo') or {}).get('full_name')
@@ -350,8 +352,6 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
 
 
 def inspect_pr(api, pr):
-    if pr['user']['login'] == DEPENDABOT and pr['user']['type'] == 'Bot':
-        return evaluate(pr)
     n, sha = number(pr['number']), head_sha(pr)
     comments, threads = tuple(api.comments(n)), tuple(api.threads(n))
     repo = (pr.get('base', {}).get('repo') or {}).get('full_name')

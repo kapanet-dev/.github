@@ -43,7 +43,7 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 - [ ] **모든 저장소에 같은 조건**을 적용합니다. 현재 PR head SHA에서 저장소 필수 CI 통과, Codex 코드·보안 검토 완료, 미해결 지적과 리뷰 스레드 0개를 확인합니다. 옛 SHA의 승인은 무효입니다.
 - [ ] GitHub Rulesets에서 `main-protection`이 `main`에 **Active**인지 봅니다. PR 필수, 모든 리뷰 스레드 해결 필수, 해당 CI와 GitHub Actions 출처의 `codex-review` 필수를 확인합니다. 우회를 추가하지 않습니다.
 - [ ] CI 이름은 저장소별로 확인합니다. 예: 이 저장소의 [CI](.github/workflows/ci.yml)는 워크플로 `Offline traffic tests`, 필수 job은 `test`입니다. `codex-review`는 중앙 워크플로가 **head에 쓰는 커밋 상태**이지 job 이름이 아닙니다.
-- [ ] `codex-review: success`만으로 두 검토의 완료를 단정하지 않습니다. [현행 게이트](docs/codex-gate.md)는 대체 승인 신호 및 Dependabot 처리도 지원합니다. 같은 head의 코드·보안 완료 근거가 하나라도 없으면 자동 병합을 예약하지 않습니다.
+- [ ] `codex-review: success`만으로 두 검토의 완료를 단정하지 않습니다. [현행 게이트](docs/codex-gate.md)는 Dependabot PR에도 같은 기준을 적용하며 대체 승인 신호도 지원합니다. 같은 head의 코드·보안 완료 근거가 하나라도 없으면 자동 병합을 예약하지 않습니다.
 - [ ] 지적을 수정하고 push → 반영 근거를 남기고 스레드 해결 → PR에 `@codex review`로 재검토 요청 → 새 head의 결과 확인. 반영하지 않은 지적은 이유를 기록합니다.
 - [ ] 보호 설정 확인 후 squash·auto-merge를 허용하고 병합 후 head 브랜치 자동 삭제를 켭니다. 해당 PR 브랜치에서는 `gh pr merge --auto --squash`를 사용합니다. 이미 조건이 맞으면 즉시 병합될 수 있습니다.
 

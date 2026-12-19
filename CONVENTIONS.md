@@ -38,19 +38,27 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 
 ## 3. PR은 언제 병합할 수 있나요?
 
+<a id="repository-impact"></a>
+
+개별 저장소의 일반 변경도 다른 저장소의 입력이나 동작에 영향을 주면 해당 경로를 함께 처리합니다. [현행 구조](docs/architecture.md)에서 출발해 실제 호출부와 설정으로 소비자를 확인합니다. 제안 단계의 기능은 운영 경로와 구분합니다.
+
+1. 변경한 출력·옵션·경로를 읽는 코드와 고정 버전, 실행·배포 설정, 사용 예시와 문서를 함께 갱신합니다. 분류·판본 변경은 [분류 기준과 갱신 절차](docs/classification.md)를 따릅니다.
+2. 소비자가 새 출력을 읽는 정상 사례와 호환되지 않는 입력의 실패 처리를 검증합니다. 반복 가능한 검사는 기존 CI나 정기 점검에 연결합니다.
+3. PR에 소비자별 조치 또는 변경이 필요 없는 근거와 검증 결과를 남깁니다. 작업을 나누면 관련 PR·이슈를 서로 연결하고 적용 순서와 남은 검증을 기록합니다. 실제 소비 경로를 확인할 때까지 연동은 미검증으로 표시합니다.
+
 공통 정책을 바꾸는 PR에는 전체 저장소 검토표를 연결합니다. 현재 저장소 목록과 기준 커밋을 기록하고 각 저장소에서 적용 여부와 근거를 밝힙니다. 데이터를 만드는 코드부터 이를 읽는 CLI·MCP, 배포 작업과 사용자 문서까지 추적합니다. 별도 PR 양식과 고정 버전도 확인합니다. 호환성 검사 결과, 배포 순서, 미해결 사항과 후속 작업을 기록합니다.
 
 - [ ] **모든 저장소에 같은 조건**을 적용합니다. 현재 PR head SHA에서 저장소 필수 CI 통과, Codex 코드·보안 검토 완료, 미해결 지적과 리뷰 스레드 0개를 확인합니다. 옛 SHA의 승인은 무효입니다.
 - [ ] GitHub Rulesets에서 `main-protection`이 `main`에 **Active**인지 봅니다. PR 필수, 모든 리뷰 스레드 해결 필수, 해당 CI와 GitHub Actions 출처의 `codex-review` 필수를 확인합니다. 우회를 추가하지 않습니다.
 - [ ] CI 이름은 저장소별로 확인합니다. 예: 이 저장소의 [CI](.github/workflows/ci.yml)는 워크플로 `Offline traffic tests`, 필수 job은 `test`입니다. `codex-review`는 중앙 워크플로가 **head에 쓰는 커밋 상태**이지 job 이름이 아닙니다.
-- [ ] `codex-review: success`만으로 두 검토의 완료를 단정하지 않습니다. [현행 게이트](docs/codex-gate.md)는 대체 승인 신호 및 Dependabot 처리도 지원합니다. 같은 head의 코드·보안 완료 근거가 하나라도 없으면 자동 병합을 예약하지 않습니다.
+- [ ] `codex-review: success`만으로 두 검토의 완료를 단정하지 않습니다. [현행 게이트](docs/codex-gate.md)는 Dependabot PR에도 같은 기준을 적용하며 대체 승인 신호도 지원합니다. 같은 head의 코드·보안 완료 근거가 하나라도 없으면 자동 병합을 예약하지 않습니다.
 - [ ] 지적을 수정하고 push → 반영 근거를 남기고 스레드 해결 → PR에 `@codex review`로 재검토 요청 → 새 head의 결과 확인. 반영하지 않은 지적은 이유를 기록합니다.
 - [ ] 보호 설정 확인 후 squash·auto-merge를 허용하고 병합 후 head 브랜치 자동 삭제를 켭니다. 해당 PR 브랜치에서는 `gh pr merge --auto --squash`를 사용합니다. 이미 조건이 맞으면 즉시 병합될 수 있습니다.
 
 **새 저장소 연결 순서** — 어느 단계라도 빠지면 `--auto`를 쓰지 않습니다.
 
 1. 저장소 CI를 만들고 `main` 대상 PR에서 필수 검사 이름을 확인합니다.
-2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치의 `.github/workflows/codex-gate.yml`로 복사합니다. `pull_request_target`의 네 이벤트 `[opened, synchronize, reopened, ready_for_review]`와 댓글·예약·수동 실행 설정을 유지합니다. 공개 전용 [중앙 호출부](.github/workflows/codex-review.yml)는 `1628dfb`를 사용합니다. 공용 템플릿은 비공개 저장소도 지원하는 [#39](https://github.com/kapanet-dev/.github/pull/39)의 `54b1b2d`를 사용합니다. 갱신 시 각 호출부와 대상 워크플로의 권한을 대조하고 검토된 전체 40자리 SHA를 고정합니다. 기존 저장소는 별도 PR로 갱신합니다.
+2. [중앙 caller 템플릿](templates/codex-gate.yml)을 기본 브랜치의 `.github/workflows/codex-gate.yml`로 복사합니다. `pull_request_target`의 네 이벤트 `[opened, synchronize, reopened, ready_for_review]`와 댓글·예약·수동 실행 설정을 유지합니다. [중앙 호출부](.github/workflows/codex-review.yml)는 `9ebe2b5`를 사용합니다. 공용 템플릿은 비공개 저장소도 지원하는 [#39](https://github.com/kapanet-dev/.github/pull/39)의 `54b1b2d`를 사용합니다. 두 호출부 모두 `contents: read`와 `issues: read`를 유지합니다. 갱신 시 각 호출부와 대상 워크플로의 권한을 대조하고 검토된 전체 40자리 SHA를 고정합니다. 기존 저장소는 별도 PR로 갱신합니다.
 3. 시험 PR을 초안에서 검토 가능 상태로 전환해 게이트가 다시 실행되는지 확인하고, head의 `pending` → `success`, 미해결 지적의 차단과 발행 주체를 확인합니다. branch ruleset을 적용한 뒤 [브랜치 적용 규칙][rules]에서 필수 검사와 스레드 조건을 다시 확인합니다.
 4. 검토 증거가 부족한 PR을 자동으로 병합하지 않도록 한 뒤에만 자동 병합을 사용합니다. 게이트 이상 시 자동 병합을 중지하고 caller를 고칩니다. 필수 검사를 빼지 않습니다.
 
@@ -94,6 +102,8 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 **운영 결정:** 한국어 우선·복사만으로 설치·About 기준·공개 트래픽 배지. **확인 근거:** [도구 설치 안내][kit] · [About 어휘][topics] · [트래픽 연결](docs/traffic.md) · [배지 템플릿](templates/badges.md).
 
 ## 6. Hugging Face 데이터 릴리스
+
+시험·시장 자료를 갱신할 때는 [분류 기준과 갱신 절차](docs/classification.md)를 함께 확인합니다.
 
 **등록과 갱신**
 

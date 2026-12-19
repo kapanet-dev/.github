@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "refresh_datasets.py"
+spec = importlib.util.spec_from_file_location("refresh_datasets", SCRIPT)
+catalog = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(catalog)
+
+
+class CatalogTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.target = Path(tmp.name) / "catalog.json"
+        self.target.write_bytes(b"old")
+        self.rows = []
+        self.responses = {}
+        for name, (_, files) in catalog.EXPECTED.items():
+            row = dict(id=name, sha="a" * 40, private=False, gated=False)
+            self.rows.append(row)
+            paths = ["README.md", *files]
+            self.responses["api/datasets/" + name] = dict(
+                row, siblings=[dict(rfilename=p) for p in paths]
+            )
+            for path in paths:
+                self.responses[f"datasets/{name}/raw/{row['sha']}/{path}"] = b'{"ok":1}'
+        self.responses[catalog.LIST] = self.rows
+        self.first = "api/datasets/" + self.rows[0]["id"]
+
+    def read(self, path):
+        value = self.responses[path]
+        return value if isinstance(value, bytes) else json.dumps(value).encode()
+
+    def rejected(self):
+        with self.assertRaises(ValueError):
+            catalog.refresh(self.target, read=self.read)
+        self.assertEqual(self.target.read_bytes(), b"old")
+
+    def test_stable_and_check(self):
+        with self.assertRaises(ValueError):
+            catalog.refresh(self.target, True, self.read)
+        self.assertEqual(self.target.read_bytes(), b"old")
+        catalog.refresh(self.target, read=self.read)
+        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 5)
+        self.rows.reverse()
+        with patch.object(catalog.os, "replace", side_effect=AssertionError):
+            catalog.refresh(self.target, True, self.read)
+            catalog.refresh(self.target, read=self.read)
+
+    def test_inventory(self):
+        row = self.rows.pop()
+        self.rejected()
+        self.rows.append(dict(row, id="kapanet-dev/unknown"))
+        self.rejected()
+        self.rows[-1] = dict(row, private=True)
+        self.rejected()
+
+    def test_metadata(self):
+        files = self.responses[self.first]["siblings"]
+        files.pop()
+        self.rejected()
+        files.append(dict(rfilename="new-manifest.json"))
+        self.rejected()
+
+    def test_changed_head(self):
+        original = self.read
+
+        def changing(path):
+            data = original(path)
+            if path == self.first:
+                self.responses[path]["sha"] = "b" * 40
+            return data
+
+        self.read = changing
+        self.rejected()
+
+    def test_equal_json_different_bytes(self):
+        path = next(p for p in self.responses if p.endswith(catalog.PAIR))
+        self.responses[path] += b"\n"
+        self.rejected()
+
+    def test_replace_failure(self):
+        with patch.object(catalog.os, "replace", side_effect=OSError):
+            with self.assertRaises(OSError):
+                catalog.refresh(self.target, read=self.read)
+        self.assertEqual(list(self.target.parent.iterdir()), [self.target])
+        self.assertEqual(self.target.read_bytes(), b"old")

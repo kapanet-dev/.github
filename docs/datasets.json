@@ -27,11 +27,11 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_runtime",
       "id": "kapanet-dev/kapa-market-data",
-      "observed_revision": "cd931282fe2edd40e9e7eb374f5614f3d996a554",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-market-data/tree/cd931282fe2edd40e9e7eb374f5614f3d996a554",
+      "observed_revision": "cd6e618e410ce91e5c6d3bcf20d9ba7d195fe3fa",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-market-data/tree/cd6e618e410ce91e5c6d3bcf20d9ba7d195fe3fa",
       "sha256": {
-        "README.md": "a77bea4c07109cc0aa4337db73afc6dae35ae5284a655a77af6709ba9da4975e",
-        "manifests/release.json": "50e199cd35e62fa481012db49f9ba4112c73f5cfd713d2ce3672d7ce2edca70d"
+        "README.md": "66f5cd0adf177b6023d14f2e8fa66e379177fb01241375a5a845478b45c1f2af",
+        "manifests/release.json": "1ed408611b0abb8d50aaceed6b0fd052aa7e2bc1e59e05c2cd3c163704959604"
       }
     },
     {

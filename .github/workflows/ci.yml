@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           index=$(mktemp)
           trap 'rm -f "$index"' EXIT
-          git ls-files --stage -z -- '*.py' '*.pyi' > "$index"
+          git ls-files --stage -z -- '*.py' '*.pyi' '*.pyw' > "$index"
           files=()
           while IFS= read -r -d '' entry; do
             case "$entry" in
@@ -37,7 +37,7 @@ jobs:
             esac
             path=${entry#*$'\t'}
             case "/$path/" in
-              */generated/*|*/_generated/*|*/frozen/*|*/snapshots/*|*/vendor/*|*/third_party/*|*/originals/*|*_pb2.py/|*.generated.py/|*_pb2.pyi/|*.generated.pyi/) continue ;;
+              */generated/*|*/_generated/*|*/frozen/*|*/snapshots/*|*/vendor/*|*/third_party/*|*/originals/*|*_pb2.py/|*.generated.py/|*_pb2.pyi/|*.generated.pyi/|*_pb2.pyw/|*.generated.pyw/) continue ;;
             esac
             [[ -f "$path" && ! -L "$path" ]] || exit 1
             files+=("./$path")

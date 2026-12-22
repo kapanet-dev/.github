@@ -381,7 +381,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 HANDOFF = {
     "number": 12,
     "title": "[로드맵] 운영·인수인계 안내",
-    "body": """이 저장소의 `epic` 이슈들이 KAPANET-DEV 전체 로드맵입니다. 각 epic = 마일스톤(M0–M9, 모든 관련 저장소에 같은 이름), 실제 작업 = 각 저장소의 하위 이슈입니다. 사용자 프로젝트 **KAPANET-DEV 로드맵**에서 전체를 볼 수 있습니다.
+    "body": """이 저장소의 `epic` 이슈들이 KAPANET-DEV 전체 로드맵입니다. 각 epic = 마일스톤(M0–M13, 모든 관련 저장소에 같은 이름), 실제 작업 = 각 저장소의 하위 이슈입니다. 사용자 프로젝트 **KAPANET-DEV 로드맵**에서 전체를 볼 수 있습니다.
 
 ## 이어받는 방법
 1. 프로젝트 보기(작업 흐름별)에서 진행 중 항목을 확인하고, 해당 epic 본문의 "인수인계 메모"를 읽는다.
@@ -466,4 +466,92 @@ TITLE_LABELS = {
     "회계학: 개념체계 적용 시작일 미확인 4건": ["blocked"],
     "작성자 수정 후 재검토: 회계학 33/17, 민법 31/31": ["needs:review"],
     "변경 기록 도구: 목록 항목에서 시작한 코드 펜스 인식": ["type:bug"],
+}
+
+
+MILESTONES["M10"] = (
+    "M10 토지 인근지역과 비교사례",
+    "대상 필지와 기준시점에서 출발해 인근지역 경계와 비교표준지·거래·평가사례의 채택 근거를 재현한다.",
+)
+EPIC_LABELS["M10"] = ["type:task", "area:data", "priority:normal"]
+EPICS["M10"] = {
+    "number": 71,
+    "title": "[로드맵] M10 토지 인근지역과 비교사례",
+    "body": """## 목표
+대상 필지와 기준시점에서 출발해 인근지역 경계와 비교표준지·거래·평가사례의 채택 근거를 재현한다.
+
+## 선행 조건과 완료 기준
+M7의 kapanet-dev/kapa_runtime#32, kapanet-dev/kapa_runtime#33, kapanet-dev/kapa_runtime#34, kapanet-dev/kapa_runtime#35를 재사용한다. M2의 실제 전국 공개 범위를 확인한다. 동일 입력과 고정 판본으로 후보·근거·보류 사유를 재현하고 평가자가 경계 및 사례를 수정할 수 있어야 한다.
+
+관련 상위 방향은 kapanet-dev/.github#11에서 확인한다. 설계와 검증을 마친 기능만 지원 대상으로 표시한다.""",
+    "children": [
+        ("kapa_runtime", None, None, 116),
+        ("kapa_runtime", None, None, 117),
+        ("kapa_skills", None, None, 102),
+    ],
+}
+
+MILESTONES["M11"] = (
+    "M11 건물 단가와 원가 산정",
+    "용도·구조·등급별 신축단가와 공사비 계열을 결합해 재조달원가부터 감가수정까지 검산한다.",
+)
+EPIC_LABELS["M11"] = ["type:task", "area:data", "priority:normal"]
+EPICS["M11"] = {
+    "number": 72,
+    "title": "[로드맵] M11 건물 단가와 원가 산정",
+    "body": """## 목표
+용도·구조·등급별 신축단가와 공사비 계열을 결합해 재조달원가부터 감가수정까지 검산한다.
+
+## 선행 조건과 완료 기준
+M7의 근거 묶음을 공유한다. M10과 병행 가능하다. KOSIS 한 달치 발췌만으로 시점수정하지 않는다. 검산 사례에서 단위·기준년·포함 범위가 다르면 계산을 보류한다.
+
+관련 상위 방향은 kapanet-dev/.github#11에서 확인한다. 설계와 검증을 마친 기능만 지원 대상으로 표시한다.""",
+    "children": [
+        ("kapa_runtime", None, None, 118),
+        ("kapa_skills", None, None, 103),
+    ],
+}
+
+MILESTONES["M12"] = (
+    "M12 통합 실무 허브와 클라우드 운영",
+    "상시 로컬 서버 없이 수험·실무·에이전트가 같은 허브와 검증된 자료를 쓰는 경로를 시험한다.",
+)
+EPIC_LABELS["M12"] = ["type:task", "area:docs", "priority:normal"]
+EPICS["M12"] = {
+    "number": 73,
+    "title": "[로드맵] M12 통합 실무 허브와 클라우드 운영",
+    "body": """## 목표
+상시 로컬 서버 없이 수험·실무·에이전트가 같은 허브와 검증된 자료를 쓰는 경로를 시험한다.
+
+## 선행 조건과 완료 기준
+M6 보안과 M7 사건 격리 기준을 적용한다. 공개 예시로 M10의 첫 흐름을 검증한 뒤 M11을 연결한다. 실사건·유료 자원·소유권 이전은 별도 결정한다. 초기 운영비, 절전 후 복귀와 이전 실패 시 복구를 검증한다.
+
+관련 상위 방향은 kapanet-dev/.github#11에서 확인한다. 설계와 검증을 마친 기능만 지원 대상으로 표시한다.""",
+    "children": [
+        ("kapanet-dev.github.io", None, None, 71),
+        ("kapa_runtime", None, None, 119),
+        ("kapa_runtime", None, None, 120),
+        ("kapa_mcp", None, None, 83),
+    ],
+}
+
+MILESTONES["M13"] = (
+    "M13 평가 분야 확장과 품질 검증",
+    "토지·건물에서 수익형 부동산, 설비, 권리, 보상평가로 평가 지원 범위를 넓힌다.",
+)
+EPIC_LABELS["M13"] = ["type:task", "area:knowledge", "priority:low"]
+EPICS["M13"] = {
+    "number": 74,
+    "title": "[로드맵] M13 평가 분야 확장과 품질 검증",
+    "body": """## 목표
+토지·건물에서 수익형 부동산, 설비, 권리, 보상평가로 평가 지원 범위를 넓힌다.
+
+## 선행 조건과 완료 기준
+M10·M11의 검산 체계와 M12의 공통 조회 형식을 재사용한다. 목적별·유형별·보상평가를 구분하고 감정평가 실무기준 목차와 대조한다. 각 분야의 제공 범위, 반례와 유보 조건을 공개한다.
+
+관련 상위 방향은 kapanet-dev/.github#11에서 확인한다. 설계와 검증을 마친 기능만 지원 대상으로 표시한다.""",
+    "children": [
+        ("kapa_knowledge", None, None, 34),
+        ("kapa_skills", None, None, 104),
+    ],
 }

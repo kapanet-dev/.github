@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # 전체 Python 린트와 포맷 검사
 
-[기존 CI의 test 잡](../.github/workflows/ci.yml)이 매번 Git 인덱스의 모든 일반 `.py`와 `.pyi` 파일을 검사한다. 새 디렉터리와 루트 파일도 자동으로 포함한다. 파일 이름은 NUL로 구분하며 심볼릭 링크와 서브모듈은 따라가지 않는다. Ruff 0.14.10에 `--isolated --target-version py312`를 적용해 저장소별 설정의 영향을 차단한다. 포크 PR에서는 제출된 Python을 가져오거나 실행하는 단위 테스트를 건너뛴다. 내부 브랜치에서는 기존 테스트를 한 번 실행한다.
+[기존 CI의 test 잡](../.github/workflows/ci.yml)이 매번 Git 인덱스의 모든 일반 `.py`, `.pyi`, `.pyw` 파일을 검사한다. 새 디렉터리와 루트 파일도 자동으로 포함한다. 파일 이름은 NUL로 구분하며 심볼릭 링크와 서브모듈은 따라가지 않는다. Ruff 0.14.10에 `--isolated --target-version py312`를 적용해 저장소별 설정의 영향을 차단한다. 포크 PR에서는 제출된 Python을 가져오거나 실행하는 단위 테스트를 건너뛴다. 내부 브랜치에서는 기존 테스트를 한 번 실행한다.
 
 ## 보호 범위
 
@@ -38,6 +38,7 @@ python -I -m ruff format --check --isolated --target-version py312 scripts/traff
 
 임시 저장소에서 신뢰하는 CI 블록으로 다음을 확인한다.
 
+- Windows용 `app.pyw`에 `import os`와 `x=1`을 넣으면 F401과 포맷 오류가 함께 발생한다. `x = 1`만 남기면 통과한다. `*.generated.pyw`와 `*_pb2.pyw`는 제외한다.
 - 루트의 `a b.py`에 `raise RuntimeError("do not run")`, `-test.pyi`에 `x: int`를 등록하면 실행 없이 통과한다.
 - Python 파일을 `import os` 한 줄로 바꾸면 F401이 발생한다. 스텁을 `x:int`로 바꾸면 포맷 검사에서 실패한다.
 - 생성물·동결 자료·외부 원문만 등록하면 설치와 검사를 생략한다. 미추적 파일은 포함하지 않는다.

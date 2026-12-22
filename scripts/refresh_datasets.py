@@ -20,6 +20,8 @@ EXPECTED = {
     "kapanet-dev/kapa-market-data": ("kapa_runtime", ("manifests/release.json",)),
     "kapanet-dev/kapa-market-stats": ("kapa_runtime", ("provenance.json",)),
     "kapanet-dev/rone-stats": ("kapa_runtime", ("manifests/release.json",)),
+    "kapanet-dev/kosis-stats": (None, ("manifest.json",)),
+    "kapanet-dev/kapa-official-prices": (None, ("manifest.json",)),
 }
 
 
@@ -113,7 +115,14 @@ def generate(read=fetch):
                 id=name,
                 observed_revision=revision,
                 revision_url=f"https://huggingface.co/{base}/tree/{revision}",
-                github_source="https://github.com/kapanet-dev/" + source,
+                github_source=f"https://github.com/kapanet-dev/{source}"
+                if source
+                else None,
+                **(
+                    {"producer_type": "separate_operational_source"}
+                    if source is None
+                    else {}
+                ),
                 sha256=hashes,
             )
         )
@@ -124,7 +133,7 @@ def generate(read=fetch):
         inspect_repo(read, name, heads[name], ("README.md", *metadata))
     require(inventory(read) == heads, "inventory changed")
     result = dict(
-        schema_version=1,
+        schema_version=2,
         datasets=entries,
         verified=dict(exam_manifest_path=PAIR, exam_manifests_byte_identical=True),
     )

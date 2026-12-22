@@ -53,9 +53,31 @@
         "README.md": "4cab08e2825c6318b713e41ba0b68a57805a322ad0d666cf1dee680762b80dcd",
         "manifests/release.json": "2efa4e212b87d897df7ea5ae8d1969d64711537cb65d94964ef56cf8998cbefa"
       }
+    },
+    {
+      "github_source": null,
+      "id": "kapanet-dev/kosis-stats",
+      "observed_revision": "9c5e0bcd5b778be7426229edb61823b7c8c1757d",
+      "producer_type": "separate_operational_source",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/9c5e0bcd5b778be7426229edb61823b7c8c1757d",
+      "sha256": {
+        "README.md": "f70848f94ebc6f90d7645a0acd4453aeb6a1bcd4d9290eb1229b60d70ae14d1c",
+        "manifest.json": "911810a1bc8326f3861b95a8c7c543185b0d72bd4c7d745c98d2fb96f54665db"
+      }
+    },
+    {
+      "github_source": null,
+      "id": "kapanet-dev/kapa-official-prices",
+      "observed_revision": "cc42b4e6e48aa53bce1de8b19e118e7ab40c498e",
+      "producer_type": "separate_operational_source",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices/tree/cc42b4e6e48aa53bce1de8b19e118e7ab40c498e",
+      "sha256": {
+        "README.md": "eac6388a2844c21309837a4094f5bf6c7148e3d1efe2aa6c6f333d683ebd4cc8",
+        "manifest.json": "3031d13f1ef1ecd3e7438bbc0be2e8dc9941d7982b948873e72fe0f2b7fe49f6"
+      }
     }
   ],
-  "schema_version": 1,
+  "schema_version": 2,
   "verified": {
     "exam_manifest_path": "stats/current/manifest.json",
     "exam_manifests_byte_identical": true

@@ -203,6 +203,18 @@ class RoadmapSpecTests(unittest.TestCase):
                 ],
             )
 
+    def test_practitioner_roadmap(self):
+        children = set()
+        for i, count in enumerate((3, 2, 4, 2), 10):
+            key = f"M{i}"
+            group = roadmap_spec.EPICS[key]
+            self.assertEqual(group["number"], 61 + i)
+            self.assertEqual(len(group["children"]), count)
+            for repo, _, _, number in group["children"]:
+                self.assertGreater(number, 0)
+                self.assertNotIn((repo, number), children)
+                children.add((repo, number))
+
     def test_m8_m9_present(self):
         for key in ("M8", "M9"):
             self.assertIn(key, roadmap_spec.MILESTONES)

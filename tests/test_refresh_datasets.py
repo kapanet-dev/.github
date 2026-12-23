@@ -46,11 +46,49 @@ class CatalogTests(unittest.TestCase):
             catalog.refresh(self.target, True, self.read)
         self.assertEqual(self.target.read_bytes(), b"old")
         catalog.refresh(self.target, read=self.read)
-        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 5)
+        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 7)
         self.rows.reverse()
         with patch.object(catalog.os, "replace", side_effect=AssertionError):
             catalog.refresh(self.target, True, self.read)
             catalog.refresh(self.target, read=self.read)
+
+    def test_operational_sources(self):
+        from hashlib import sha256
+
+        names = ["kapanet-dev/kosis-stats", "kapanet-dev/kapa-official-prices"]
+        for name in names:
+            self.responses[f"datasets/{name}/raw/{'a' * 40}/manifest.json"] = (
+                json.dumps({"fixture": name}).encode()
+            )
+        result = json.loads(catalog.generate(self.read))
+        self.assertEqual(result["schema_version"], 2)
+        entries = result["datasets"]
+        self.assertEqual([e["id"] for e in entries[5:]], names)
+        for e in entries[:5]:
+            self.assertTrue(
+                e["github_source"].startswith("https://github.com/kapanet-dev/")
+            )
+        for e in entries[5:]:
+            self.assertIsNone(e["github_source"])
+            self.assertEqual(e["producer_type"], "separate_operational_source")
+            base = f"datasets/{e['id']}/raw/{'a' * 40}/"
+            self.assertEqual(
+                e["sha256"],
+                {
+                    p: sha256(self.read(base + p)).hexdigest()
+                    for p in ("README.md", "manifest.json")
+                },
+            )
+
+    def test_root_manifest_required(self):
+        name = "kapanet-dev/kosis-stats"
+        key = f"datasets/{name}/raw/{'a' * 40}/manifest.json"
+        for value in (b"{}", b"[]", b"invalid"):
+            self.responses[key] = value
+            self.rejected()
+        self.responses[key] = b'{"ok":1}'
+        self.responses["api/datasets/" + name]["siblings"].pop()
+        self.rejected()
 
     def test_inventory(self):
         row = self.rows.pop()

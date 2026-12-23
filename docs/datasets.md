@@ -7,10 +7,17 @@ and submit the catalog change by pull request. Run
 `python scripts/refresh_datasets.py --check` for a live read-only comparison
 and `python -m unittest discover -s tests -p test_refresh_datasets.py` offline.
 
-In [schema v1](datasets.json), each `github_source` links to the producer
-for GitHub to HF publication. [kapa_exam](https://github.com/kapanet-dev/kapa_exam)
+[Schema v2](datasets.json) requires all seven public datasets. The five
+existing entries retain their GitHub producer URLs. [kapa_exam](https://github.com/kapanet-dev/kapa_exam)
 owns both exam exports. [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime)
-owns the market and R-ONE exports. These mappings are maintained here.
+owns the two market exports and R-ONE.
+
+`kapanet-dev/kosis-stats` and `kapanet-dev/kapa-official-prices` currently
+use separate operational sources outside `kapa_runtime`. Both require a
+root `README.md` and `manifest.json`. For these entries, `producer_type`
+is `separate_operational_source` and `github_source` is null. Consumers
+must check for null before rendering a GitHub link.
+
 The reverse direction records anonymous HF observations only. Follow
 `revision_url` for the exact `observed_revision`. The `sha256` map covers
 raw bytes at that commit, with a 2 MiB cap per metadata file.

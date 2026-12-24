@@ -46,7 +46,7 @@ class CatalogTests(unittest.TestCase):
             catalog.refresh(self.target, True, self.read)
         self.assertEqual(self.target.read_bytes(), b"old")
         catalog.refresh(self.target, read=self.read)
-        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 7)
+        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 10)
         self.rows.reverse()
         with patch.object(catalog.os, "replace", side_effect=AssertionError):
             catalog.refresh(self.target, True, self.read)
@@ -55,7 +55,13 @@ class CatalogTests(unittest.TestCase):
     def test_operational_sources(self):
         from hashlib import sha256
 
-        names = ["kapanet-dev/kosis-stats", "kapanet-dev/kapa-official-prices"]
+        names = [
+            "kapanet-dev/kosis-stats",
+            "kapanet-dev/kapa-official-prices-comparison",
+            "kapanet-dev/kapa-official-prices-standard-land",
+            "kapanet-dev/kapa-official-prices-standard-house",
+            "kapanet-dev/kapa-official-prices-apartment",
+        ]
         for name in names:
             self.responses[f"datasets/{name}/raw/{'a' * 40}/manifest.json"] = (
                 json.dumps({"fixture": name}).encode()

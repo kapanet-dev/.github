@@ -3,11 +3,11 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-1st",
-      "observed_revision": "2299123060e95f77ac6f9c98b15b236b7abcb0f8",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/2299123060e95f77ac6f9c98b15b236b7abcb0f8",
+      "observed_revision": "babc24bf5dc5f470b4ccfd4a3dac9fa8f1336036",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st/tree/babc24bf5dc5f470b4ccfd4a3dac9fa8f1336036",
       "sha256": {
-        "README.md": "03ca390e80447b52bc66ab86f7432f6a67e803022cceb01a3751b67d5055f388",
-        "provenance.json": "e70681a022ce7b123a57781de22e82d4d025d4cf8f6b565dcbdd0fa5f37ee493",
+        "README.md": "dbcee75d1f98bfaad25121c55a823bb5eb4728304ce1b6a5641cee447f196bea",
+        "provenance.json": "5c16e62000af1e573fe9506c322e000f96710e4c4e6423443872cb70b67de641",
         "stats/current/manifest.json": "5c61d0c6701336b04d570b3dca5e6b6a0d8348c9098a49d78c7cc5056dbe739c",
         "v3/provenance.json": "4483ba76865ed5fdcb5b4595b8f4f442aec992e9a61bd9910876526bfdce6790"
       }
@@ -15,11 +15,11 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-2nd",
-      "observed_revision": "d5ee9b6d699c3a26ab7b6f4c90889ee929151882",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/d5ee9b6d699c3a26ab7b6f4c90889ee929151882",
+      "observed_revision": "4c839294b96f688ff9f1a1a187ad4137ef379ab3",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-2nd/tree/4c839294b96f688ff9f1a1a187ad4137ef379ab3",
       "sha256": {
-        "README.md": "b1f5ba4401dddee5d78acf4228e2c7c56f2c7b872468bbf0aed4fb4928b99fb9",
-        "provenance.json": "32c9d386f34b04a6022f29bc3a440c2e550658ef5990a9eaab5e9a844bc0ab51",
+        "README.md": "7bb8206bbff36c545b3f0130878d4120661f49acfe029cb9774486211ae1b7bf",
+        "provenance.json": "2de0e5329ade9d5d5e985b26857d92aa76c6ed980fa32a4d7da3dca36ac9c655",
         "stats/current/manifest.json": "5c61d0c6701336b04d570b3dca5e6b6a0d8348c9098a49d78c7cc5056dbe739c",
         "v3/provenance.json": "7ec35f0c8dadedae6964044012db3f285d8f8a80f009e44b1c1b691523c673c3"
       }
@@ -57,23 +57,56 @@
     {
       "github_source": null,
       "id": "kapanet-dev/kosis-stats",
-      "observed_revision": "9c5e0bcd5b778be7426229edb61823b7c8c1757d",
+      "observed_revision": "bcd095b46a0b60b352d14a39ae8d592416a13c7b",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/9c5e0bcd5b778be7426229edb61823b7c8c1757d",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/bcd095b46a0b60b352d14a39ae8d592416a13c7b",
       "sha256": {
-        "README.md": "f70848f94ebc6f90d7645a0acd4453aeb6a1bcd4d9290eb1229b60d70ae14d1c",
-        "manifest.json": "911810a1bc8326f3861b95a8c7c543185b0d72bd4c7d745c98d2fb96f54665db"
+        "README.md": "d8abd372d32dfe2094ed4bee8ea46d2a1ea38a874cf2e823f315c65e44323676",
+        "manifest.json": "d490e596ecc7a4b1f495603ab02690cc9a2ba000129ef6bca8c8bd93acc232e9"
       }
     },
     {
       "github_source": null,
-      "id": "kapanet-dev/kapa-official-prices",
-      "observed_revision": "cc42b4e6e48aa53bce1de8b19e118e7ab40c498e",
+      "id": "kapanet-dev/kapa-official-prices-comparison",
+      "observed_revision": "8428076f325287c3d4ed83c4130f6585957d117d",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices/tree/cc42b4e6e48aa53bce1de8b19e118e7ab40c498e",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-comparison/tree/8428076f325287c3d4ed83c4130f6585957d117d",
       "sha256": {
-        "README.md": "eac6388a2844c21309837a4094f5bf6c7148e3d1efe2aa6c6f333d683ebd4cc8",
-        "manifest.json": "3031d13f1ef1ecd3e7438bbc0be2e8dc9941d7982b948873e72fe0f2b7fe49f6"
+        "README.md": "0671631ef198e7745e98d0ddd256bbd8fdebe847e132cb964dedaffdb5fb013f",
+        "manifest.json": "cfa74c41ccd2cefa98c6daf70e03f6557f53a540d340d735d0b24846ec5910ae"
+      }
+    },
+    {
+      "github_source": null,
+      "id": "kapanet-dev/kapa-official-prices-standard-land",
+      "observed_revision": "e0888429d6d47dcf8c35a11c3ff37ad9f90c14c0",
+      "producer_type": "separate_operational_source",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-land/tree/e0888429d6d47dcf8c35a11c3ff37ad9f90c14c0",
+      "sha256": {
+        "README.md": "d3930bc6541d36ac4fde2097e1e65d1b7883a5d6c47ea97f4c27ce3a0d31b5db",
+        "manifest.json": "99d0740adf928e1e0f2c02090eba5f5c19731cd02053dc8d5352f11d1d9ff879"
+      }
+    },
+    {
+      "github_source": null,
+      "id": "kapanet-dev/kapa-official-prices-standard-house",
+      "observed_revision": "5831a63a2bb9159cd555a53eaa68868d48744dff",
+      "producer_type": "separate_operational_source",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-house/tree/5831a63a2bb9159cd555a53eaa68868d48744dff",
+      "sha256": {
+        "README.md": "fe46e0cec72d241d6933db10553162311b48cc788ecc6fbd463ee3163bf29d36",
+        "manifest.json": "bdaae782af5ec753e8eeb675a27a3c7a4891b55d435baaf6fc1b9dedc01328e4"
+      }
+    },
+    {
+      "github_source": null,
+      "id": "kapanet-dev/kapa-official-prices-apartment",
+      "observed_revision": "38f1e276d3c608125dfaab2b485c087e19dba8b3",
+      "producer_type": "separate_operational_source",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-apartment/tree/38f1e276d3c608125dfaab2b485c087e19dba8b3",
+      "sha256": {
+        "README.md": "1fb97e02df0358371518a353516ec5f2f372aff46bb2efd2c50a4c8a6076f4d5",
+        "manifest.json": "a79967ec9dfe8e9733a3448132a05c147d756b46bb5bedd8190342ede9632174"
       }
     }
   ],

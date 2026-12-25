@@ -7,20 +7,19 @@ and submit the catalog change by pull request. Run
 `python scripts/refresh_datasets.py --check` for a live read-only comparison
 and `python -m unittest discover -s tests -p test_refresh_datasets.py` offline.
 
-[Schema v2](datasets.json) requires all ten public datasets. The five
+[Schema v2](datasets.json) requires exactly nine public datasets. The five
 existing entries retain their GitHub producer URLs. [kapa_exam](https://github.com/kapanet-dev/kapa_exam)
 owns both exam exports. [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime)
 owns the two market exports and R-ONE.
 
-Five datasets use separate operational sources outside `kapa_runtime`.
+Four datasets use separate operational sources outside `kapa_runtime`.
 
 - `kapanet-dev/kosis-stats`
-- `kapanet-dev/kapa-official-prices-comparison`
 - `kapanet-dev/kapa-official-prices-standard-land`
 - `kapanet-dev/kapa-official-prices-standard-house`
 - `kapanet-dev/kapa-official-prices-apartment`
 
-All five require a
+All four require a
 root `README.md` and `manifest.json`. For these entries, `producer_type`
 is `separate_operational_source` and `github_source` is null. Consumers
 must check for null before rendering a GitHub link.

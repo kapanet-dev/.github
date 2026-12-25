@@ -67,46 +67,35 @@
     },
     {
       "github_source": null,
-      "id": "kapanet-dev/kapa-official-prices-comparison",
-      "observed_revision": "8428076f325287c3d4ed83c4130f6585957d117d",
-      "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-comparison/tree/8428076f325287c3d4ed83c4130f6585957d117d",
-      "sha256": {
-        "README.md": "0671631ef198e7745e98d0ddd256bbd8fdebe847e132cb964dedaffdb5fb013f",
-        "manifest.json": "cfa74c41ccd2cefa98c6daf70e03f6557f53a540d340d735d0b24846ec5910ae"
-      }
-    },
-    {
-      "github_source": null,
       "id": "kapanet-dev/kapa-official-prices-standard-land",
-      "observed_revision": "e0888429d6d47dcf8c35a11c3ff37ad9f90c14c0",
+      "observed_revision": "fa8b506aae4842802b7d722307d9a68828c1c097",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-land/tree/e0888429d6d47dcf8c35a11c3ff37ad9f90c14c0",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-land/tree/fa8b506aae4842802b7d722307d9a68828c1c097",
       "sha256": {
-        "README.md": "d3930bc6541d36ac4fde2097e1e65d1b7883a5d6c47ea97f4c27ce3a0d31b5db",
-        "manifest.json": "99d0740adf928e1e0f2c02090eba5f5c19731cd02053dc8d5352f11d1d9ff879"
+        "README.md": "05b34dc5b904e3199baa761e956eb74c1951d2db99dfc91adf5101695c0bb531",
+        "manifest.json": "fef07a68c7f5b3040a3d0ca9408c12234c0bd3f03c7b5cb17bcdf790981bcbdd"
       }
     },
     {
       "github_source": null,
       "id": "kapanet-dev/kapa-official-prices-standard-house",
-      "observed_revision": "5831a63a2bb9159cd555a53eaa68868d48744dff",
+      "observed_revision": "c1241b04bc5c2ff75d43e7def95175464027da52",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-house/tree/5831a63a2bb9159cd555a53eaa68868d48744dff",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-standard-house/tree/c1241b04bc5c2ff75d43e7def95175464027da52",
       "sha256": {
-        "README.md": "fe46e0cec72d241d6933db10553162311b48cc788ecc6fbd463ee3163bf29d36",
-        "manifest.json": "bdaae782af5ec753e8eeb675a27a3c7a4891b55d435baaf6fc1b9dedc01328e4"
+        "README.md": "16f88138e822f8483893e956609ca79ee9ab3740828929a5e8a81029db1ba5fc",
+        "manifest.json": "bd297c47848e3a54630c549033db7edc649a768e46f7003c4999fe449ed7b538"
       }
     },
     {
       "github_source": null,
       "id": "kapanet-dev/kapa-official-prices-apartment",
-      "observed_revision": "38f1e276d3c608125dfaab2b485c087e19dba8b3",
+      "observed_revision": "eff29eacf6175298854c238d8f589638d7b85443",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-apartment/tree/38f1e276d3c608125dfaab2b485c087e19dba8b3",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-official-prices-apartment/tree/eff29eacf6175298854c238d8f589638d7b85443",
       "sha256": {
-        "README.md": "1fb97e02df0358371518a353516ec5f2f372aff46bb2efd2c50a4c8a6076f4d5",
-        "manifest.json": "a79967ec9dfe8e9733a3448132a05c147d756b46bb5bedd8190342ede9632174"
+        "README.md": "21e38c1833400ab54aaced30bddaa137438890d626cb4db69d63667710a3b112",
+        "manifest.json": "337afdcaa4587e13a9f246b1250d196d788cae2d2eca10b759f2e53f6f99ae9a"
       }
     }
   ],

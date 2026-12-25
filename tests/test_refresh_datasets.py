@@ -46,18 +46,23 @@ class CatalogTests(unittest.TestCase):
             catalog.refresh(self.target, True, self.read)
         self.assertEqual(self.target.read_bytes(), b"old")
         catalog.refresh(self.target, read=self.read)
-        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 10)
+        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 9)
         self.rows.reverse()
         with patch.object(catalog.os, "replace", side_effect=AssertionError):
             catalog.refresh(self.target, True, self.read)
             catalog.refresh(self.target, read=self.read)
+
+    def test_extra_dataset_is_rejected(self):
+        self.rows.append(dict(self.rows[0], id="kapanet-dev/extra"))
+        self.rejected()
+        self.rows[-1] = self.rows[0]
+        self.rejected()
 
     def test_operational_sources(self):
         from hashlib import sha256
 
         names = [
             "kapanet-dev/kosis-stats",
-            "kapanet-dev/kapa-official-prices-comparison",
             "kapanet-dev/kapa-official-prices-standard-land",
             "kapanet-dev/kapa-official-prices-standard-house",
             "kapanet-dev/kapa-official-prices-apartment",

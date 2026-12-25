@@ -21,7 +21,9 @@ EXPECTED = {
     "kapanet-dev/kapa-market-stats": ("kapa_runtime", ("provenance.json",)),
     "kapanet-dev/rone-stats": ("kapa_runtime", ("manifests/release.json",)),
     "kapanet-dev/kosis-stats": (None, ("manifest.json",)),
-    "kapanet-dev/kapa-official-prices": (None, ("manifest.json",)),
+    "kapanet-dev/kapa-official-prices-standard-land": (None, ("manifest.json",)),
+    "kapanet-dev/kapa-official-prices-standard-house": (None, ("manifest.json",)),
+    "kapanet-dev/kapa-official-prices-apartment": (None, ("manifest.json",)),
 }
 
 

@@ -15,10 +15,10 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_exam",
       "id": "kapanet-dev/kapa-exam-1st-difficulty",
-      "observed_revision": "e70d73363dea6d168545f80cb6c4ccfc5e137e2c",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st-difficulty/tree/e70d73363dea6d168545f80cb6c4ccfc5e137e2c",
+      "observed_revision": "0bbcdd991d2d12c1a12e0adfa9fe271977903710",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kapa-exam-1st-difficulty/tree/0bbcdd991d2d12c1a12e0adfa9fe271977903710",
       "sha256": {
-        "README.md": "a378c80dacb4419b43d566b20f05bf280fde3ac9b6da9bfc0098d60dfdbdcbdb"
+        "README.md": "b9e5dfaab6bb39a43bec899c99028d9d28a06278a0de294abc59d52b957ce151"
       }
     },
     {

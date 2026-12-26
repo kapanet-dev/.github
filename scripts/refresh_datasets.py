@@ -16,6 +16,7 @@ PAIR = "stats/current/manifest.json"
 EXAM = ("provenance.json", "v3/provenance.json", PAIR)
 EXPECTED = {
     "kapanet-dev/kapa-exam-1st": ("kapa_exam", EXAM),
+    "kapanet-dev/kapa-exam-1st-difficulty": ("kapa_exam", ()),
     "kapanet-dev/kapa-exam-2nd": ("kapa_exam", EXAM),
     "kapanet-dev/kapa-market-data": ("kapa_runtime", ("manifests/release.json",)),
     "kapanet-dev/kapa-market-stats": ("kapa_runtime", ("provenance.json",)),

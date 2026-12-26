@@ -46,7 +46,7 @@ class CatalogTests(unittest.TestCase):
             catalog.refresh(self.target, True, self.read)
         self.assertEqual(self.target.read_bytes(), b"old")
         catalog.refresh(self.target, read=self.read)
-        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 9)
+        self.assertEqual(len(json.loads(self.target.read_bytes())["datasets"]), 10)
         self.rows.reverse()
         with patch.object(catalog.os, "replace", side_effect=AssertionError):
             catalog.refresh(self.target, True, self.read)
@@ -74,12 +74,17 @@ class CatalogTests(unittest.TestCase):
         result = json.loads(catalog.generate(self.read))
         self.assertEqual(result["schema_version"], 2)
         entries = result["datasets"]
-        self.assertEqual([e["id"] for e in entries[5:]], names)
-        for e in entries[:5]:
+        difficulty = next(e for e in entries if e["id"].endswith("-1st-difficulty"))
+        self.assertEqual(
+            difficulty["github_source"], "https://github.com/kapanet-dev/kapa_exam"
+        )
+        self.assertEqual(set(difficulty["sha256"]), {"README.md"})
+        self.assertEqual([e["id"] for e in entries[6:]], names)
+        for e in entries[:6]:
             self.assertTrue(
                 e["github_source"].startswith("https://github.com/kapanet-dev/")
             )
-        for e in entries[5:]:
+        for e in entries[6:]:
             self.assertIsNone(e["github_source"])
             self.assertEqual(e["producer_type"], "separate_operational_source")
             base = f"datasets/{e['id']}/raw/{'a' * 40}/"

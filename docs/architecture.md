@@ -7,7 +7,7 @@
 - **실무자**는 업무별 스킬을 따라 적용 근거와 판본을 확인하고, 필요할 때 시장 데이터를 조회한다.
 - **공통 도구**는 양쪽의 작업을 지원한다. `agent-kit`으로 환경을 준비하고, 스킬로 작업 순서를 정하며, MCP로 자료를 찾는다. 양쪽에서 같은 근거를 쓸 때는 원본의 식별자와 판본을 참조해 대상별 복사본이 서로 달라지는 일을 막는다.
 
-수험생과 실무자는 목적에 따라 [시험 안내](https://kapanet-dev.github.io/exams/), [시장 데이터](https://kapanet-dev.github.io/market-data/), [법령·실무기준](https://kapanet-dev.github.io/standards/), [스킬](https://kapanet-dev.github.io/skills/)을 함께 활용한다.
+수험생과 실무자는 목적에 따라 [시험 안내](https://kapanet.dev/exams/), [시장 데이터](https://kapanet.dev/market-data/), [법령·실무기준](https://kapanet.dev/standards/), [스킬](https://kapanet.dev/skills/)을 함께 활용한다.
 
 ## 현행 저장소와 배포 경계
 
@@ -23,7 +23,7 @@
 | [agent-kit](https://github.com/kapanet-dev/agent-kit) | 에이전트 환경 준비 | 초기 설정 안내와 `tools/` | — |
 | [.github](https://github.com/kapanet-dev/.github) | 공통 정책과 기여 절차 | [공통 규칙](../CONVENTIONS.md), 재사용 워크플로 | — |
 | [kapanet-dev](https://github.com/kapanet-dev/kapanet-dev) | 계정 소개 | 프로필 README | — |
-| [kapanet-dev.github.io](https://github.com/kapanet-dev/kapanet-dev.github.io) | 문서 통합 | [역할별 시작 안내](https://kapanet-dev.github.io/) | — |
+| [kapanet-dev.github.io](https://github.com/kapanet-dev/kapanet-dev.github.io) | 문서 통합 | [역할별 시작 안내](https://kapanet.dev/) | — |
 
 제안 열은 [M7 로드맵](../scripts/ops/roadmap_spec.py)의 검토 항목 중 일부다. ‘—’는 이 표에 따로 적은 제안이 없다는 뜻이다. [2026-11-10 설계 보관본](https://github.com/kapanet-dev/kapa_runtime/tree/main/docs/design)은 설계 배경을 설명한다. 실제 설치와 지원 범위는 각 저장소의 README에서 확인한다.
 

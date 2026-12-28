@@ -1,0 +1,64 @@
+{
+  "kapanet-dev/kapa-exam-1st": {
+    "collection": "Exams",
+    "unit": "exam / round / subject / source path / version",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-exam-1st-difficulty": {
+    "collection": "Exams",
+    "unit": "exam / round / subject / source path / version",
+    "mode": "read-only",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-exam-2nd": {
+    "collection": "Exams",
+    "unit": "exam / round / subject / source path / version",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-market-data": {
+    "collection": "Market",
+    "unit": "service / district / contract month / observation",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-market-stats": {
+    "collection": "Market",
+    "unit": "source revision / district / contract month / statistic",
+    "mode": "incremental",
+    "dependencies": [
+      "kapanet-dev/kapa-market-data"
+    ]
+  },
+  "kapanet-dev/rone-stats": {
+    "collection": "Market",
+    "unit": "table / period / region / series / revision",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kosis-stats": {
+    "collection": "Market",
+    "unit": "agency / table / period / item / classification / revision",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-official-prices-standard-land": {
+    "collection": "Official Prices",
+    "unit": "price type / year / notice revision / region / statistic",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-official-prices-standard-house": {
+    "collection": "Official Prices",
+    "unit": "price type / year / notice revision / region / statistic",
+    "mode": "incremental",
+    "dependencies": []
+  },
+  "kapanet-dev/kapa-official-prices-apartment": {
+    "collection": "Official Prices",
+    "unit": "price type / year / notice revision / region / statistic",
+    "mode": "incremental",
+    "dependencies": []
+  }
+}

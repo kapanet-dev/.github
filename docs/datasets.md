@@ -7,9 +7,9 @@ and submit the catalog change by pull request. Run
 `python scripts/refresh_datasets.py --check` for a live read-only comparison
 and `python -m unittest discover -s tests -p test_refresh_datasets.py` offline.
 
-[Schema v2](datasets.json) requires exactly nine public datasets. The five
+[Schema v2](datasets.json) requires the public datasets in the [management registry](dataset-management.json). The six
 existing entries retain their GitHub producer URLs. [kapa_exam](https://github.com/kapanet-dev/kapa_exam)
-owns both exam exports. [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime)
+owns both exam exports and the read-only difficulty archive. [kapa_runtime](https://github.com/kapanet-dev/kapa_runtime)
 owns the two market exports and R-ONE.
 
 Four datasets use separate operational sources outside `kapa_runtime`.
@@ -34,3 +34,5 @@ is certified. Repeated head observations cannot guarantee a remote lock.
 If heads move, retry after publication settles. For inventory or metadata
 changes, review the public layout and update EXPECTED and tests together.
 Never resolve a mixed pair by editing the generated hashes.
+
+Follow the [shared lifecycle](dataset-lifecycle.md) for every source and statistic.

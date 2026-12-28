@@ -144,3 +144,27 @@ class CatalogTests(unittest.TestCase):
                 catalog.refresh(self.target, read=self.read)
         self.assertEqual(list(self.target.parent.iterdir()), [self.target])
         self.assertEqual(self.target.read_bytes(), b"old")
+
+
+class ManagementTests(unittest.TestCase):
+    def test_registration_and_dependencies(self):
+        profiles = json.loads(
+            catalog.TARGET.with_name("dataset-management.json").read_bytes()
+        )
+        catalog.check_lifecycle(profiles)
+        ids = [r["id"] for r in json.loads(catalog.TARGET.read_bytes())["datasets"]]
+        self.assertCountEqual(ids, list(profiles))
+        with self.assertRaises(ValueError):
+            catalog.check_lifecycle({})
+        for name, field, value in [
+            ("kapa-market-data", "dependencies", ["kapanet-dev/kapa-market-stats"]),
+            ("kapa-market-data", "unit", " "),
+            ("kapa-exam-1st-difficulty", "mode", "incremental"),
+            ("kosis-stats", "collection", "Exams"),
+            ("kapa-market-stats", "dependencies", []),
+        ]:
+            with self.subTest(name=name, field=field), self.assertRaises(ValueError):
+                key = "kapanet-dev/" + name
+                catalog.check_lifecycle(
+                    {**profiles, key: {**profiles[key], field: value}}
+                )

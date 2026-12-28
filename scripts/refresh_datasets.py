@@ -87,7 +87,67 @@ def inspect_repo(read, name, revision, files):
     require(sorted(selected) == sorted(files), "metadata drift " + name)
 
 
+def check_lifecycle(profiles):
+    require(
+        isinstance(profiles, dict) and profiles.keys() == EXPECTED.keys(),
+        "management coverage",
+    )
+    for name, record in profiles.items():
+        require(
+            isinstance(record, dict)
+            and set(record) == {"collection", "unit", "mode", "dependencies"},
+            "management fields",
+        )
+        require(
+            record["collection"] in ("Market", "Official Prices", "Exams"), "collection"
+        )
+        require(
+            isinstance(record["unit"], str) and record["unit"].strip(), "resume unit"
+        )
+        if name.startswith("kapanet-dev/kapa-exam-"):
+            require(record["collection"] == "Exams", "exam collection")
+        elif name.startswith("kapanet-dev/kapa-official-prices-"):
+            require(record["collection"] == "Official Prices", "price collection")
+        elif name.startswith("kapanet-dev/kapa-market-") or name in (
+            "kapanet-dev/rone-stats",
+            "kapanet-dev/kosis-stats",
+        ):
+            require(record["collection"] == "Market", "market collection")
+        if name == "kapanet-dev/kapa-market-stats":
+            require(
+                record["dependencies"] == ["kapanet-dev/kapa-market-data"],
+                "market source",
+            )
+        expected_mode = (
+            "read-only"
+            if name == "kapanet-dev/kapa-exam-1st-difficulty"
+            else "incremental"
+        )
+        require(record["mode"] == expected_mode, "management mode")
+        deps = record["dependencies"]
+        require(
+            isinstance(deps, list)
+            and all(
+                isinstance(dep, str) and dep in EXPECTED and dep != name for dep in deps
+            )
+            and len(deps) == len(set(deps)),
+            "dependencies",
+        )
+    remaining = set(profiles)
+    while remaining:
+        ready = {
+            name
+            for name in remaining
+            if not remaining.intersection(profiles[name]["dependencies"])
+        }
+        require(ready, "cyclic dependencies")
+        remaining -= ready
+
+
 def generate(read=fetch):
+    check_lifecycle(
+        json.loads(TARGET.with_name("dataset-management.json").read_bytes())
+    )
     heads = inventory(read)
     entries, manifests = [], []
     for name, (source, metadata) in EXPECTED.items():

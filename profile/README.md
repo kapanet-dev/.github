@@ -7,7 +7,9 @@
 
 KAPANET-DEV는 감정평가사 수험생과 감정평가 실무자를 위한 자료·도구 허브입니다. 수험생은 기출문제와 출제 통계를, 실무자는 법령과 실무기준을 찾아볼 수 있습니다. 두 그룹 모두 AI 도구로 자료를 검색할 수 있습니다.
 
-**시작하기:** [kapanet.dev](https://kapanet.dev/)에서 역할(수험·실무·AI 도구 사용·개발)에 맞는 안내를 고르세요. 기본 로컬 MCP `kapa`는 [kapa_mcp 안내](https://kapanet.dev/kapa_mcp/)대로 설치합니다. 아파트 거래 조회 MCP `kapa-data`는 **선택**이며 `kapa`와 별도로 [kapa_runtime 안내](https://github.com/kapanet-dev/kapa_runtime#로컬-데이터-조회-mcp)에 따라 등록합니다. 없어도 `kapa`는 그대로 동작하고, 두 서버는 서로 호출하거나 자격증명을 공유하지 않습니다.
+[최종 목표와 작업 순서](https://github.com/kapanet-dev/.github/blob/main/docs/mission.md) · [GitHub 로드맵](https://github.com/users/kapanet-dev/projects/1)
+
+**시작하기** [kapanet.dev](https://kapanet.dev/)에서 역할(수험·실무·AI 도구 사용·개발)에 맞는 안내를 고르세요. 기본 로컬 MCP `kapa`는 [kapa_mcp 안내](https://kapanet.dev/kapa_mcp/)대로 설치합니다. 아파트 거래 조회 MCP `kapa-data`는 **선택**이며 `kapa`와 별도로 [kapa_runtime 안내](https://github.com/kapanet-dev/kapa_runtime#로컬-데이터-조회-mcp)에 따라 등록합니다. 없어도 `kapa`는 그대로 동작하고, 두 서버는 서로 호출하거나 자격증명을 공유하지 않습니다.
 
 [현행 구조와 저장소별 구현·제안 기능](https://github.com/kapanet-dev/.github/blob/main/docs/architecture.md)
 

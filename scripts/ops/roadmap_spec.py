@@ -207,6 +207,9 @@ kapa_mcp를 MCPB 번들로 정식 배포하고 Claude·Codex 양쪽 설치·이�
 - [ ] kapanet-dev/kapa_mcp#6 이전된 설치 주소의 클린 설치 검증
 - [x] kapanet-dev/kapa_mcp#7 기존 설치 작업공간의 이전 안내
 - [ ] kapanet-dev/kapa_mcp#5 MCP 디렉터리 등록 여부 검토
+- [ ] kapanet-dev/kapa_mcp#93 1·2차 시험 통계의 회차·과목·영역·주제별 조회
+- [ ] kapanet-dev/kapa_mcp#94 기출 원문과 개정판 선택 및 난이도·개정 이력 조회
+- [ ] kapanet-dev/kapa_mcp#95 시험 기준일과 법령 시행일을 대조하고 판본 미확정 표시
 - [x] kapanet-dev/kapa_runtime#6 README의 데이터 MCP 도구 수 정정
 """,
         "children": [
@@ -215,6 +218,9 @@ kapa_mcp를 MCPB 번들로 정식 배포하고 Claude·Codex 양쪽 설치·이�
             ("kapa_mcp", None, None, 6),
             ("kapa_mcp", None, None, 7),
             ("kapa_mcp", None, None, 5),
+            ("kapa_mcp", None, None, 93),
+            ("kapa_mcp", None, None, 94),
+            ("kapa_mcp", None, None, 95),
             ("kapa_runtime", None, None, 6),
         ],
     },
@@ -532,6 +538,8 @@ M6 보안과 M7 사건 격리 기준을 적용한다. 공개 예시로 M10의 �
         ("kapa_runtime", None, None, 119),
         ("kapa_runtime", None, None, 120),
         ("kapa_mcp", None, None, 83),
+        ("kapanet-dev.github.io", None, None, 76),
+        ("kapa_mcp", None, None, 96),
     ],
 }
 

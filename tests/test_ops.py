@@ -205,7 +205,7 @@ class RoadmapSpecTests(unittest.TestCase):
 
     def test_practitioner_roadmap(self):
         children = set()
-        for i, count in enumerate((3, 2, 4, 2), 10):
+        for i, count in enumerate((3, 2, 6, 2), 10):
             key = f"M{i}"
             group = roadmap_spec.EPICS[key]
             self.assertEqual(group["number"], 61 + i)

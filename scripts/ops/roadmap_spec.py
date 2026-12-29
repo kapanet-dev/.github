@@ -107,6 +107,9 @@ EPICS = {
 - [x] kapanet-dev/kapa_runtime#25 누적 스택(#10, #12–#17) Codex 지적 해소와 원자적 병합
 - [ ] kapanet-dev/kapa_runtime#26 Actions 누적 실행 dry-run과 컷오버 관문 통과
 - [ ] kapanet-dev/kapa_runtime#27 일일 작업 시간 분할(durable intent) 구현
+- [ ] kapanet-dev/kapa_runtime#129 R-ONE 증분 15,727행의 요청별 원천 추적과 재개 검증
+- [ ] kapanet-dev/kapa_runtime#131 시장 게시 전 기존 판본 복구와 변경분 검증 비용 분리 및 개선
+- [ ] kapanet-dev/kapa_runtime#134 시장 원천 로컬 선수집과 HF 일괄 게시 분리
 """,
         "children": [
             ("kapa_runtime", None, None, 5),
@@ -117,6 +120,9 @@ EPICS = {
             ("kapa_runtime", None, None, 27),
             ("kapa_runtime", None, None, 30),
             ("kapa_runtime", None, None, 81),
+            ("kapa_runtime", None, None, 129),
+            ("kapa_runtime", None, None, 131),
+            ("kapa_runtime", None, None, 134),
         ],
     },
     "M3": {
@@ -207,6 +213,9 @@ kapa_mcp를 MCPB 번들로 정식 배포하고 Claude·Codex 양쪽 설치·이�
 - [ ] kapanet-dev/kapa_mcp#6 이전된 설치 주소의 클린 설치 검증
 - [x] kapanet-dev/kapa_mcp#7 기존 설치 작업공간의 이전 안내
 - [ ] kapanet-dev/kapa_mcp#5 MCP 디렉터리 등록 여부 검토
+- [ ] kapanet-dev/kapa_mcp#93 1·2차 시험 통계의 회차·과목·영역·주제별 조회
+- [ ] kapanet-dev/kapa_mcp#94 기출 원문과 개정판 선택 및 난이도·개정 이력 조회
+- [ ] kapanet-dev/kapa_mcp#95 시험 기준일과 법령 시행일을 대조하고 판본 미확정 표시
 - [x] kapanet-dev/kapa_runtime#6 README의 데이터 MCP 도구 수 정정
 """,
         "children": [
@@ -215,6 +224,9 @@ kapa_mcp를 MCPB 번들로 정식 배포하고 Claude·Codex 양쪽 설치·이�
             ("kapa_mcp", None, None, 6),
             ("kapa_mcp", None, None, 7),
             ("kapa_mcp", None, None, 5),
+            ("kapa_mcp", None, None, 93),
+            ("kapa_mcp", None, None, 94),
+            ("kapa_mcp", None, None, 95),
             ("kapa_runtime", None, None, 6),
         ],
     },
@@ -260,7 +272,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 - [ ] kapanet-dev/kapa_runtime#33 필지·건축물 식별과 기준시점별 규제 근거 모델 검증
 - [ ] kapanet-dev/kapa_knowledge#7 Claim의 적용조건·반대근거와 법령 개정 영향 검토 도입
 - [ ] kapanet-dev/kapa_runtime#34 실무 평가셋과 검색 기준선 구축: 판본·유보·계산·누수 측정
-- [ ] kapanet-dev/kapa_runtime#35 다중 사용자·공간 분석 전환 조건과 원격 접근 경계 ADR 작성
+- [x] kapanet-dev/kapa_runtime#35 다중 사용자·공간 분석 전환 조건과 원격 접근 경계 ADR 작성
 - [x] kapanet-dev/.github#15 현행 구조 안내: 저장소별 책임·구현 인터페이스·제안 단계 기능 표
 - [x] kapanet-dev/kapa_runtime#36 설계 보관본의 옛 GitHub 소유자 표기 정리
 - [ ] kapanet-dev/kapa_skills#7 라우팅 후보의 유지 사유 정리
@@ -382,6 +394,21 @@ HANDOFF = {
     "number": 12,
     "title": "[로드맵] 운영·인수인계 안내",
     "body": """이 저장소의 `epic` 이슈들이 KAPANET-DEV 전체 로드맵입니다. 각 epic = 마일스톤(M0–M13, 모든 관련 저장소에 같은 이름), 실제 작업 = 각 저장소의 하위 이슈입니다. 사용자 프로젝트 **KAPANET-DEV 로드맵**에서 전체를 볼 수 있습니다.
+
+## 목표별 실행 순서와 완료 근거
+
+[최종 목표](https://github.com/kapanet-dev/.github/blob/main/docs/mission.md) · [진행 보드](https://github.com/users/kapanet-dev/projects/1)
+
+마일스톤 번호는 작업 분야를 나타낸다. 의존성이 없는 작업은 병렬로 진행한다.
+
+| 경로 | 선행 작업 → 검증 | 완료 근거 |
+| --- | --- | --- |
+| 수험생 | M3·M4 원문과 개정 이력 → M9 기준일별 법령 → M5 [시험 조회](https://github.com/kapanet-dev/kapa_mcp/issues/93) | 1차 원문·개정·난이도와 2차 소문항 통계를 원문까지 추적하고 판본 미확정 시 판단 보류 |
+| 시장 자료 | M2 [선수집](https://github.com/kapanet-dev/kapa_runtime/issues/134)·[복구 비용](https://github.com/kapanet-dev/kapa_runtime/issues/131) → [전국 게시](https://github.com/kapanet-dev/kapa_runtime/issues/81) | 중단 후 중복 없이 재개하고 게시판본과 조회 결과 대조. [R-ONE](https://github.com/kapanet-dev/kapa_runtime/issues/129)은 원천 증빙 별도 확인 |
+| 실무자 | M7·M9 근거 확보 → M10 토지와 M11 건물 → M12 허브 → M13 분야 확장 | 비교사례 선정·제외 이유와 단가 산식, 단위, 중간값을 동일 입력으로 재현 |
+| 공통 도구 | M8 설치 환경과 M5 MCP → M12 [실사용 검증](https://github.com/kapanet-dev/kapa_mcp/issues/83) | Claude·Codex 각각 허브 단독과 MCP 설치 경로를 비교. 미실행 환경을 구분 |
+
+M0 인계, M1 병합 관리, M6 보안 점검은 전 과정에 적용한다. 착수 전에 담당·선행 이슈·완료 기준을 정한다. 변경 후에는 검증한 커밋, 데이터 판본, 배포 여부, 실패 사유와 다음 행동을 담당 이슈에 남긴다. 구현·게시·실사용 확인을 구분하고 남은 범위는 담당 이슈에 연결한다.
 
 ## 이어받는 방법
 1. 프로젝트 보기(작업 흐름별)에서 진행 중 항목을 확인하고, 해당 epic 본문의 "인수인계 메모"를 읽는다.
@@ -532,6 +559,8 @@ M6 보안과 M7 사건 격리 기준을 적용한다. 공개 예시로 M10의 �
         ("kapa_runtime", None, None, 119),
         ("kapa_runtime", None, None, 120),
         ("kapa_mcp", None, None, 83),
+        ("kapanet-dev.github.io", None, None, 76),
+        ("kapa_mcp", None, None, 96),
     ],
 }
 

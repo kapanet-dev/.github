@@ -60,7 +60,8 @@ EPICS = {
 
 ## 하위 이슈
 - [x] kapanet-dev/kapa_exam#16 Codex 리뷰 게이트 도입과 자동 병합 전환
-- [x] kapanet-dev/kapa_exam#19 Codex 리뷰 게이트 도입과 자동 병합 전환
+- [x] kapanet-dev/.github#18 리뷰 게이트 상태 쓰기를 신뢰 컨텍스트로 이동
+- 중복으로 종료한 시험 #19의 결과는 #16에서 확인한다.
 - [x] kapanet-dev/kapa_runtime#24 Codex 리뷰 게이트 도입과 자동 병합 전환
 - [x] kapanet-dev/kapa_knowledge#6 Codex 리뷰 게이트 도입과 자동 병합 전환
 - [x] kapanet-dev/kapa_mcp#19 Codex 리뷰 게이트 도입과 자동 병합 전환
@@ -69,7 +70,6 @@ EPICS = {
 """,
         "children": [
             ("kapa_exam", None, None, 16),
-            ("kapa_exam", None, None, 19),
             ("kapa_runtime", None, None, 24),
             ("kapa_knowledge", None, None, 6),
             ("kapa_mcp", None, None, 19),
@@ -110,6 +110,7 @@ EPICS = {
 - [ ] kapanet-dev/kapa_runtime#129 R-ONE 증분 15,727행의 요청별 원천 추적과 재개 검증
 - [ ] kapanet-dev/kapa_runtime#131 시장 게시 전 기존 판본 복구와 변경분 검증 비용 분리 및 개선
 - [ ] kapanet-dev/kapa_runtime#134 시장 원천 로컬 선수집과 HF 일괄 게시 분리
+- [ ] kapanet-dev/kapa_runtime#150 전국 공시가격 8종의 공고·첨부 판본별 누락 검출과 중단 재개
 """,
         "children": [
             ("kapa_runtime", None, None, 5),
@@ -123,6 +124,7 @@ EPICS = {
             ("kapa_runtime", None, None, 129),
             ("kapa_runtime", None, None, 131),
             ("kapa_runtime", None, None, 134),
+            ("kapa_runtime", None, None, 150),
         ],
     },
     "M3": {
@@ -154,7 +156,10 @@ EPICS = {
 - [ ] kapanet-dev/kapa_exam#9 잔여 개별 수정: 민법 28/34, 법규 32/28·34/14·26/30
 - [ ] kapanet-dev/kapa_exam#8 검토 린트(#117) 병합과 경고 정리
 
-1·2차 시험 통계와 문항별 법령 링크는 수험생용 도구로 관리한다. 통계 게시와 개별 대장의 독립 검토는 별도로 확인한다.""",
+1·2차 시험 통계와 문항별 법령 링크는 수험생용 도구로 관리한다. 통계 게시와 개별 대장의 독립 검토는 별도로 확인한다.
+- [x] kapanet-dev/kapa_exam#81 1차 승인 문항의 상대 난이도와 균형 조판용 목록
+- [ ] kapanet-dev/kapa_exam#91 HF 통합본에서 원문·개정판·평가 이력의 문항 식별자 교차 검증
+""",
         "children": [
             ("kapa_exam", None, None, 17),
             ("kapa_exam", None, None, 15),
@@ -165,6 +170,8 @@ EPICS = {
             ("kapa_exam", None, None, 10),
             ("kapa_exam", None, None, 9),
             ("kapa_exam", None, None, 8),
+            ("kapa_exam", None, None, 81),
+            ("kapa_exam", None, None, 91),
         ],
     },
     "M4": {
@@ -267,7 +274,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 - 근거 지식(kapa_knowledge), 라우팅(kapa_skills), 도구(kapa_mcp), 데이터(M2), 공개 사이트.
 
 ## 하위 이슈
-- [ ] kapanet-dev/kapa_skills#29 실무 감정평가 작업 시나리오 정의
+- [x] kapanet-dev/kapa_skills#29 실무 감정평가 작업 시나리오 정의
 - [ ] kapanet-dev/kapa_runtime#32 사건별 근거 묶음과 업무 재개·확정 유보 계약 정의
 - [ ] kapanet-dev/kapa_runtime#33 필지·건축물 식별과 기준시점별 규제 근거 모델 검증
 - [ ] kapanet-dev/kapa_knowledge#7 Claim의 적용조건·반대근거와 법령 개정 영향 검토 도입
@@ -275,16 +282,20 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 - [x] kapanet-dev/kapa_runtime#35 다중 사용자·공간 분석 전환 조건과 원격 접근 경계 ADR 작성
 - [x] kapanet-dev/.github#15 현행 구조 안내: 저장소별 책임·구현 인터페이스·제안 단계 기능 표
 - [x] kapanet-dev/kapa_runtime#36 설계 보관본의 옛 GitHub 소유자 표기 정리
-- [ ] kapanet-dev/kapa_skills#7 라우팅 후보의 유지 사유 정리
+- [x] kapanet-dev/kapa_skills#7 라우팅 후보의 유지 사유 정리
 - [ ] kapanet-dev/kapa_skills#6 Zensical 배포 후 한국어 검색·증분 빌드 개선
 - 별도 추진하지 않기로 종료한 항목은 kapanet-dev/kapa_knowledge#2에 기록했다.
 - [ ] kapanet-dev/kapa_mcp#8 연결 FAQ 위키 시범 준비
+- [ ] kapanet-dev/kapa_runtime#121 공시가격 과거 20개 판의 CSV 구조와 지역 공란 검토
+- [ ] kapanet-dev/kapa_runtime#122 표준주택 2024 및 공동주택 2005·2014 가격 결측과 비정상 값 확인
+- [ ] kapanet-dev/kapa_runtime#145 2026 표준지 공시지가 집계의 원천 판본과 생성 근거 확인
+- [ ] kapanet-dev/kapa_runtime#123 청주 개별주택가격 2025년 1월 동일 행 246건의 주택 식별 기준 확인
+- [ ] kapanet-dev/kapa_runtime#127 HF 공개 데이터셋 main 최신판을 유형별 Storage Bucket에 증분 복제
 """,
         "children": [
             ("kapa_skills", None, None, 29),
             ("kapa_skills", None, None, 7),
             ("kapa_skills", None, None, 6),
-            ("kapa_knowledge", None, None, 2),
             ("kapa_mcp", None, None, 8),
             ("kapa_runtime", None, None, 32),
             ("kapa_runtime", None, None, 33),
@@ -293,6 +304,11 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
             ("kapa_runtime", None, None, 35),
             (".github", None, None, 15),
             ("kapa_runtime", None, None, 36),
+            ("kapa_runtime", None, None, 121),
+            ("kapa_runtime", None, None, 122),
+            ("kapa_runtime", None, None, 145),
+            ("kapa_runtime", None, None, 123),
+            ("kapa_runtime", None, None, 127),
         ],
     },
     "M8": {
@@ -319,7 +335,6 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
             ("agent-kit", None, None, 1),
             ("agent-kit", None, None, 2),
             ("agent-kit", None, None, 3),
-            (".github", None, None, 20),
             (".github", None, None, 24),
         ],
     },
@@ -363,6 +378,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 - [ ] kapanet-dev/kapa_skills#54 [법령 갱신] 수산업법 시행령 제36895호 시행 시 별표와 인용 점검
 - [ ] kapanet-dev/kapa_skills#55 [법령 갱신] 시행 예정 판본 확인 후보(본문 대조 대기) (시행 2024-01-09~)
 - [x] kapanet-dev/kapa_exam#5 법령 최신화(2026-12-07) 후 현행 근거 판본 재검증: 수락 대장 101건
+- [ ] kapanet-dev/.github#88 통합 직후 Skills·Knowledge 법령 판본과 실무 근거를 함께 갱신
 """,
         "children": [
             ("kapa_skills", None, None, 36),
@@ -386,6 +402,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
             ("kapa_skills", None, None, 54),
             ("kapa_skills", None, None, 55),
             ("kapa_exam", None, None, 5),
+            (".github", None, None, 88),
         ],
     },
 }
@@ -436,10 +453,14 @@ M0 인계, M1 병합 관리, M6 보안 점검은 전 과정에 적용한다. 착
 
 ## 공통 운영
 - [ ] kapanet-dev/.github#59 전체 저장소 언어별 린터·포매터 적용과 누락 점검
+- [ ] kapanet-dev/.github#87 저장소별 스킬·에이전트 지침과 공통 정책의 불일치 해소
+- [ ] kapanet-dev/.github#85 종료한 과제의 실제 배포·조회·복구 결과를 현행 로드맵과 재대조
 
 수험생용 시험 통계와 문항별 법령 링크는 실무자용 법령 탐색과 구분한다. 저장소 경계를 변경할 때는 [공통 구조](https://github.com/kapanet-dev/.github/blob/main/docs/architecture.md)와 기존 링크·설치 경로를 함께 확인한다.""",
     "children": [
         (".github", None, None, 59),
+        (".github", None, None, 87),
+        (".github", None, None, 85),
     ],
 }
 
@@ -514,6 +535,9 @@ M7의 kapanet-dev/kapa_runtime#32, kapanet-dev/kapa_runtime#33, kapanet-dev/kapa
     "children": [
         ("kapa_runtime", None, None, 116),
         ("kapa_runtime", None, None, 117),
+        ("kapa_runtime", None, None, 124),
+        ("kapa_runtime", None, None, 125),
+        ("kapa_runtime", None, None, 126),
         ("kapa_skills", None, None, 102),
     ],
 }
@@ -561,6 +585,7 @@ M6 보안과 M7 사건 격리 기준을 적용한다. 공개 예시로 M10의 �
         ("kapa_mcp", None, None, 83),
         ("kapanet-dev.github.io", None, None, 76),
         ("kapa_mcp", None, None, 96),
+        ("kapa_mcp", None, None, 98),
     ],
 }
 

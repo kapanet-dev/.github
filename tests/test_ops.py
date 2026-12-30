@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -132,21 +133,74 @@ class OperatorTests(unittest.TestCase):
 
 
 class RoadmapSpecTests(unittest.TestCase):
+    def test_completed_beyond_current_checklists(self):
+        from completed_issues import inventory
+
+        gh = Mock()
+        gh.graph_pages.side_effect = [
+            [
+                {"name": name, "isArchived": name == "old"}
+                for name in (".github", "old", "exam")
+            ],
+            [
+                dict(
+                    number=1,
+                    state="OPEN",
+                    stateReason=None,
+                    body="- [x] org/exam#3 example\n- [x] org/exam#5 missing",
+                )
+            ],
+            [
+                dict(number=n, state="CLOSED", stateReason=reason)
+                for n, reason in [
+                    (2, "COMPLETED"),
+                    (3, "COMPLETED"),
+                    (4, "NOT_PLANNED"),
+                ]
+            ],
+        ]
+        result = inventory(gh, "org")
+        self.assertEqual(result["other_completed"], ["exam#2"])
+        self.assertEqual(result["checked_completed"], ["exam#3"])
+        self.assertEqual(result["unconfirmed_checks"], ["exam#5"])
+        self.assertEqual(result["closed_by_reason"], {"COMPLETED": 2, "NOT_PLANNED": 1})
+
     def test_numbered_roadmap(self):
         groups = {"M0": roadmap_spec.HANDOFF, **roadmap_spec.EPICS}
         seen = {}
-        for key, number in enumerate([12, 5, 6, 7, 8, 9, 10, 11, 21, 27]):
+        parents = [12, 5, 6, 7, 8, 9, 10, 11, 21, 27, 71, 72, 73, 74]
+        self.assertEqual(set(groups), {f"M{i}" for i in range(len(parents))})
+        for key, number in enumerate(parents):
             group = groups[f"M{key}"]
             self.assertEqual(group["number"], number)
             for repo, _, body, child in group["children"]:
                 self.assertIsInstance(child, int)
+                self.assertGreater(child, 0)
                 self.assertIsNone(body)
                 self.assertNotIn((repo, child), seen)
                 seen[repo, child] = number
+            if "## 하위 이슈" in group["body"] or key == 0:
+                rows = re.findall(
+                    r"^- \[[ xX]\] kapanet-dev/([\w.-]+)#(\d+)\b", group["body"], re.M
+                )
+                self.assertCountEqual(
+                    [(r, int(n)) for r, n in rows],
+                    [(r, n) for r, _, _, n in group["children"]],
+                    f"M{key} checklist differs from registered children",
+                )
         for pair, parent in [
             (("kapa_exam", 20), 8),
             (("kapa_runtime", 81), 6),
             ((".github", 59), 12),
+            ((".github", 87), 12),
+            ((".github", 88), 27),
+            ((".github", 85), 12),
+            (("kapa_exam", 81), 7),
+            (("kapa_exam", 91), 7),
+            (("kapa_runtime", 150), 6),
+            (("kapa_runtime", 145), 11),
+            (("kapa_runtime", 126), 71),
+            (("kapa_mcp", 98), 73),
             ((".github", 24), 21),
         ]:
             self.assertEqual(seen[pair], parent)
@@ -203,24 +257,12 @@ class RoadmapSpecTests(unittest.TestCase):
                 ],
             )
 
-    def test_practitioner_roadmap(self):
-        children = set()
-        for i, count in enumerate((3, 2, 6, 2), 10):
-            key = f"M{i}"
-            group = roadmap_spec.EPICS[key]
-            self.assertEqual(group["number"], 61 + i)
-            self.assertEqual(len(group["children"]), count)
-            for repo, _, _, number in group["children"]:
-                self.assertGreater(number, 0)
-                self.assertNotIn((repo, number), children)
-                children.add((repo, number))
-
     def test_m8_m9_present(self):
         for key in ("M8", "M9"):
             self.assertIn(key, roadmap_spec.MILESTONES)
             self.assertIn(key, roadmap_spec.EPICS)
             self.assertTrue(roadmap_spec.EPICS[key]["children"])
-        self.assertEqual(len(roadmap_spec.EPICS["M9"]["children"]), 21)
+        self.assertEqual(len(roadmap_spec.EPICS["M9"]["children"]), 22)
 
     def test_epic_labels_match_milestones(self):
         self.assertEqual(

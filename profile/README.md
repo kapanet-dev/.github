@@ -27,3 +27,7 @@ KAPANET-DEV는 감정평가사 수험생과 감정평가 실무자를 위한 자
 - [kapanet-dev.github.io](https://github.com/kapanet-dev/kapanet-dev.github.io) — 허브(통합 문서) 사이트 소스.
 
 [문서 사이트](https://kapanet.dev/) · [PyPI: kapa-mcp](https://pypi.org/project/kapa-mcp/) · [MCP Registry: io.github.kapanet-dev/kapa-mcp](https://registry.modelcontextprotocol.io/?q=io.github.kapanet-dev%2Fkapa-mcp)
+
+## English summary
+
+Start at [the hub](https://kapanet.dev/) for exam resources, appraisal references and tools. Use the local `kapa` MCP for research. The optional `kapa-data` server reads a separate local snapshot. Check available regions and contract months with `get_data_coverage`.

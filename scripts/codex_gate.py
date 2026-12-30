@@ -18,9 +18,6 @@ REST_BOT_ID = 199175422
 GRAPHQL_BOT = "chatgpt-codex-connector"
 SHA = re.compile(r"[0-9a-f]{40}")
 MARKER = re.compile(r"<!--\s*codex-review-state:v1\s+(.*?)\s*-->", re.DOTALL)
-SECURITY_MARKER = re.compile(
-    r"<!--\s*codex-security-review:v1\s+(.*?)\s*-->", re.DOTALL
-)
 RECEIPT = "<!-- codex-review-receipt:v1 -->"
 REVIEWED_COMMIT = re.compile(
     r"^\*\*Reviewed commit:\*\* `([0-9a-f]{7,40})`\s*$", re.MULTILINE
@@ -33,9 +30,6 @@ CLEAN_TEXT = re.compile(
     r"Can['’]t wait for the next one!|Chef['’]s kiss\.|Hooray!|Keep it up!|Keep them coming!|"
     r"More of your lovely PRs please\.|Bravo\.|Nice work!|Swish!|You['’]re on a roll\.))?",
     re.IGNORECASE,
-)
-SECURITY_CLEAN = (
-    "Security review completed. No security issues were found in this pull request."
 )
 THREAD_QUERY = """
 query ($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
@@ -121,9 +115,9 @@ def unique_object(pairs):
     return result
 
 
-def review_status(review, sha, label):
+def review_status(review, sha):
     if not isinstance(review, dict) or review.get("commit_sha") != sha:
-        return "pending", f"Waiting for {label} review on this head"
+        return "pending", "Waiting for code review on this head"
     status = review.get("status")
     unresolved = review.get("has_unresolved_findings", "missing")
     findings = review.get("has_any_findings", "missing")
@@ -134,20 +128,22 @@ def review_status(review, sha, label):
         and (not unresolved or findings)
     )
     if not (valid_flags or nullable_running):
-        return "pending", f"Invalid {label} review state"
+        return "pending", "Invalid code review state"
     if unresolved:
-        return "failure", f"Unresolved Codex {label} findings"
+        return "failure", "Unresolved Codex code findings"
     if status == "failed":
-        return "failure", f"Codex {label} review failed"
+        return "failure", "Codex code review failed"
     if status == "running":
-        return "pending", f"Codex {label} review running"
+        return "pending", "Codex code review running"
     if status != "completed":
-        return "pending", f"Waiting for completed {label} review"
+        return "pending", "Waiting for completed code review"
+    if findings:
+        return "failure", "Codex reported findings on this head"
     return "success", ""
 
 
 def thread_status(threads):
-    unknown_author = False
+    other_thread = False
     for thread in threads:
         if thread["isResolved"] is True:
             continue
@@ -156,14 +152,13 @@ def thread_status(threads):
         comments = thread["comments"]["nodes"]
         # A thread's author is the author of its opening comment, not a reply.
         author = comments[0]["author"] if comments else None
-        if not author:
-            unknown_author = True
-        elif (
+        other_thread = True
+        if author and (
             author["login"] in (GRAPHQL_BOT, REST_BOT) and author["__typename"] == "Bot"
         ):
             return "failure", "Unresolved Codex review thread"
-    if unknown_author:
-        return "pending", "Could not identify an unresolved thread author"
+    if other_thread:
+        return "pending", "Unresolved review thread"
     return "success", ""
 
 
@@ -175,110 +170,44 @@ def timestamp(value):
     return datetime.fromisoformat(value)
 
 
-def security_marker_valid(body, sha, repo, pr_number):
-    matches = SECURITY_MARKER.findall(body)
-    if len(matches) != 1 or body.count("codex-security-review") != 1:
-        return False
-    try:
-        marker = json.loads(matches[0], object_pairs_hook=unique_object)
-    except ValueError:
-        return False
-    keys = {
-        "blockingSeverityThreshold",
-        "headSha",
-        "mergeGateEnabled",
-        "pullRequestNumber",
-        "repository",
-        "status",
-    }
-    return (
-        isinstance(marker, dict)
-        and set(marker) == keys
-        and isinstance(marker["blockingSeverityThreshold"], str)
-        and type(marker["mergeGateEnabled"]) is bool
-        and type(marker["pullRequestNumber"]) is int
-        and marker["pullRequestNumber"] == pr_number
-        and isinstance(repo, str)
-        and marker["repository"] == repo
-        and marker["headSha"] == sha
-        and marker["status"] == "completed"
-    )
-
-
-def state_decision(comments, sha, repo=None, pr_number=None):
-    """Return the legacy state verdict, its evidence time, and fallback eligibility."""
+def state_decision(comments, sha):
+    """Only an absent marker permits time-bound alternative code review signals."""
     marker = state_comment(comments)
-    pending = ("pending", "Waiting for valid Codex review state")
     if marker is None:
-        return ("pending", f"Waiting for security review on {sha[:7]}"), None, True
+        return ("pending", f"Waiting for code review on {sha[:7]}"), None, True
     state = parse_state(marker["body"])
     if state is None:
-        return pending, None, False
-    security = state.get("security_review")
-    security_result = review_status(security, sha, "security")
-    if isinstance(security, dict) and security.get("commit_sha") == sha:
-        findings = security.get("has_any_findings", "missing")
-        unresolved = security.get("has_unresolved_findings", "missing")
-        clean_flags = (findings is None and unresolved is None) or (
-            findings is False and unresolved is False
-        )
-        if not clean_flags and security_result[0] == "success":
-            security_result = ("pending", "Invalid security review state")
-        if clean_flags and security.get("status") == "completed":
-            has_marker = "codex-security-review" in marker["body"]
-            valid_marker = security_marker_valid(marker["body"], sha, repo, pr_number)
-            receipt = any(
-                is_codex(c.get("user"))
-                and security_receipt_on_head(c.get("body", ""), sha)
-                for c in comments
-            )
-            if valid_marker or (not has_marker and receipt):
-                security_result = ("success", "")
-            else:
-                security_result = ("pending", "Invalid security review evidence")
-    checks = [review_status(state.get("code_review"), sha, "code"), security_result]
-    for blocking in ("failure", "pending"):
-        for result in checks:
-            if result[0] == blocking:
-                if (
-                    result[0] == "pending"
-                    and result == checks[1]
-                    and (
-                        not isinstance(security, dict)
-                        or security.get("status") != "running"
-                    )
-                ):
-                    return (
-                        ("pending", f"Waiting for security review on {sha[:7]}"),
-                        None,
-                        False,
-                    )
-                return result, None, False
+        return ("pending", "Waiting for valid Codex review state"), None, False
+    result = review_status(state.get("code_review"), sha)
+    if result[0] != "success":
+        return result, None, False
     return (
-        ("success", "Codex review complete; no unresolved findings"),
+        ("success", "Codex code review complete with no findings"),
         timestamp(marker["updated_at"]),
         False,
     )
 
 
 def body_signal(body, sha):
-    """Classify structured clean code/security receipts or standalone clean text."""
+    """Classify structured clean code receipts or standalone clean text."""
     body = body.strip()
     if not body:
         return "empty"
     if body.startswith(RECEIPT):
+        if body.count(RECEIPT) != 1:
+            return "unknown"
         lines = body.removeprefix(RECEIPT).strip().splitlines()
         commits = REVIEWED_COMMIT.findall(body)
         claims_clean = bool(lines and CLEAN_TEXT.fullmatch(lines[0]))
         if lines and not claims_clean and CLEAN_LOOKING.match(lines[0]):
             return "unknown"
-        security_clean = bool(
-            lines and "Codex Security Review" in lines[0] and SECURITY_CLEAN in lines
-        )
-        if claims_clean or security_clean:
+        # A separate report is never evidence of a clean code review.
+        if lines and lines[0].startswith("### 🛡️ Codex Security Review"):
+            return "neutral"
+        if claims_clean:
             if len(commits) != 1:
                 return "unknown"  # An incomplete receipt must not unblock approval.
-            if security_clean or not sha.startswith(commits[0]):
+            if not sha.startswith(commits[0]):
                 return "neutral"
             # The clean code receipt has exactly a summary and commit, then
             # optional standard help. Do not ignore unexpected report text.
@@ -304,26 +233,6 @@ def body_signal(body, sha):
         return "unknown"
     # Do not infer approval from a substring of a longer findings report.
     return "finding"
-
-
-def security_receipt_on_head(body, sha):
-    lines = [line for line in body.strip().splitlines() if line.strip()]
-    if (
-        len(lines) < 4
-        or lines[0] != RECEIPT
-        or not lines[1].startswith("### 🛡️ Codex Security Review")
-        or lines[2] != SECURITY_CLEAN
-    ):
-        return False
-    match = REVIEWED_COMMIT.fullmatch(lines[3])
-    if not match or not sha.startswith(match.group(1)):
-        return False
-    tail = lines[4:]
-    return not tail or (
-        tail[0].startswith("<details> <summary>")
-        and "About Codex in GitHub" in tail[0]
-        and tail[-1] == "</details>"
-    )
 
 
 def extra_signals(sha, comments, reactions, reviews):
@@ -378,10 +287,8 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
     comments = tuple(comments)
     sha = head_sha(pr)
     thread = thread_status(threads)
-    repo = (pr.get("base", {}).get("repo") or {}).get("full_name")
-    state, approved_at, fallback = state_decision(
-        comments, sha, repo, number(pr["number"])
-    )
+    number(pr["number"])
+    state, approved_at, fallback = state_decision(comments, sha)
     if thread[0] == "failure" or state[0] == "failure":
         return thread if thread[0] == "failure" else state
     if thread[0] != "success":
@@ -390,38 +297,16 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
         return state
 
     approvals, blockers = extra_signals(sha, comments, reactions, reviews)
-    if fallback:
-        security_receipt = any(
-            is_codex(c.get("user")) and security_receipt_on_head(c.get("body", ""), sha)
-            for c in comments
-        )
-        if not security_receipt:
-            return state
     result = state
-    if head_at is not None:
+    if fallback and head_at is not None:
         # Do not accept an approval from before the PR was opened, including
         # on a pre-existing branch. Strictly newer handles same-second races.
         floor = max(head_at, timestamp(pr["created_at"]))
         for at, source in sorted(approvals, reverse=True):
-            if at > floor and (approved_at is None or at > approved_at):
+            if at > floor:
                 approved_at = at
                 result = "success", f"Codex approval on current head ({source})"
                 break
-    if fallback and approved_at is not None:
-        marker = state_comment(comments)
-        if marker is not None:
-            old_state = parse_state(marker["body"])
-            for kind in ("code_review", "security_review"):
-                report = old_state.get(kind)
-                if isinstance(report, dict):
-                    at = timestamp(marker["updated_at"])
-                    if (
-                        report.get("has_unresolved_findings") is True
-                        or report.get("status") == "failed"
-                    ):
-                        blockers.append((at, "failure"))
-                    elif report.get("status") != "completed":
-                        blockers.append((at, "pending"))
     if approved_at is None:
         # Even without a verified head time, known current-head findings are
         # handled above by state/threads. Unbound signals cannot prove success.
@@ -439,8 +324,7 @@ def evaluate(pr, comments=(), threads=(), *, reactions=(), reviews=(), head_at=N
 def inspect_pr(api, pr):
     n, sha = number(pr["number"]), head_sha(pr)
     comments, threads = tuple(api.comments(n)), tuple(api.threads(n))
-    repo = (pr.get("base", {}).get("repo") or {}).get("full_name")
-    state, _, fallback = state_decision(comments, sha, repo, n)
+    state, _, fallback = state_decision(comments, sha)
     if thread_status(threads)[0] != "success" or (
         state[0] != "success" and not fallback
     ):

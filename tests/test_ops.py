@@ -192,6 +192,8 @@ class RoadmapSpecTests(unittest.TestCase):
             (("kapa_exam", 20), 8),
             (("kapa_runtime", 81), 6),
             ((".github", 59), 12),
+            ((".github", 87), 12),
+            ((".github", 88), 27),
             ((".github", 85), 12),
             (("kapa_exam", 81), 7),
             (("kapa_exam", 91), 7),
@@ -260,7 +262,7 @@ class RoadmapSpecTests(unittest.TestCase):
             self.assertIn(key, roadmap_spec.MILESTONES)
             self.assertIn(key, roadmap_spec.EPICS)
             self.assertTrue(roadmap_spec.EPICS[key]["children"])
-        self.assertEqual(len(roadmap_spec.EPICS["M9"]["children"]), 21)
+        self.assertEqual(len(roadmap_spec.EPICS["M9"]["children"]), 22)
 
     def test_epic_labels_match_milestones(self):
         self.assertEqual(

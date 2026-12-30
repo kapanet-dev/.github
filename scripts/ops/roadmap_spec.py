@@ -378,6 +378,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
 - [ ] kapanet-dev/kapa_skills#54 [법령 갱신] 수산업법 시행령 제36895호 시행 시 별표와 인용 점검
 - [ ] kapanet-dev/kapa_skills#55 [법령 갱신] 시행 예정 판본 확인 후보(본문 대조 대기) (시행 2024-01-09~)
 - [x] kapanet-dev/kapa_exam#5 법령 최신화(2026-12-07) 후 현행 근거 판본 재검증: 수락 대장 101건
+- [ ] kapanet-dev/.github#88 통합 직후 Skills·Knowledge 법령 판본과 실무 근거를 함께 갱신
 """,
         "children": [
             ("kapa_skills", None, None, 36),
@@ -401,6 +402,7 @@ KAPANET-DEV가 수험생뿐 아니라 **현업 감정평가사의 실제 업무*
             ("kapa_skills", None, None, 54),
             ("kapa_skills", None, None, 55),
             ("kapa_exam", None, None, 5),
+            (".github", None, None, 88),
         ],
     },
 }
@@ -451,11 +453,13 @@ M0 인계, M1 병합 관리, M6 보안 점검은 전 과정에 적용한다. 착
 
 ## 공통 운영
 - [ ] kapanet-dev/.github#59 전체 저장소 언어별 린터·포매터 적용과 누락 점검
+- [ ] kapanet-dev/.github#87 저장소별 스킬·에이전트 지침과 공통 정책의 불일치 해소
 - [ ] kapanet-dev/.github#85 종료한 과제의 실제 배포·조회·복구 결과를 현행 로드맵과 재대조
 
 수험생용 시험 통계와 문항별 법령 링크는 실무자용 법령 탐색과 구분한다. 저장소 경계를 변경할 때는 [공통 구조](https://github.com/kapanet-dev/.github/blob/main/docs/architecture.md)와 기존 링크·설치 경로를 함께 확인한다.""",
     "children": [
         (".github", None, None, 59),
+        (".github", None, None, 87),
         (".github", None, None, 85),
     ],
 }

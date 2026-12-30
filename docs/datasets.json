@@ -66,12 +66,12 @@
     {
       "github_source": null,
       "id": "kapanet-dev/kosis-stats",
-      "observed_revision": "28f210360e017e5478c02d5813ebc1038270a866",
+      "observed_revision": "6948f16494903af24cae9f13d2589fb52353953c",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/28f210360e017e5478c02d5813ebc1038270a866",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/6948f16494903af24cae9f13d2589fb52353953c",
       "sha256": {
-        "README.md": "fb313380a0df6f9c1b8ec5a254c3077225455b84afdd20647c59d2066068c1d2",
-        "manifest.json": "e72c4b7effcb9aedfd1ac838b92e6dad6cb1dc2311a6a1b7fb5ce119fa7e9217"
+        "README.md": "67ec46016b35b3e6b2591d28a190a508d5501db2dd39bedb1b7a49aec1e0c2b0",
+        "manifest.json": "832f3dbc263d2b51eab990e7519e250f5b9c4b70367f66c922a6da1819e1df50"
       }
     },
     {

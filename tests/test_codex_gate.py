@@ -74,10 +74,9 @@ class WorkflowTests(unittest.TestCase):
             central[central.index("on:") : -1], template[template.index("on:") : -1]
         )
         uses = "    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@"
-        self.assertEqual(central[-1], uses + "9ebe2b50448764d2c67d547f8b86834c19054362")
-        self.assertEqual(
-            template[-1], uses + "54b1b2d643f68f1f52005fcddf56779e42b50dab"
-        )
+        expected = uses + "c01bde06aeffe9e7e1d065d267babd9a16971ac0"
+        self.assertEqual(central[-1], expected)
+        self.assertEqual(template[-1], expected)
 
 
 class RuleTests(unittest.TestCase):

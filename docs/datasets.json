@@ -56,22 +56,22 @@
     {
       "github_source": "https://github.com/kapanet-dev/kapa_runtime",
       "id": "kapanet-dev/rone-stats",
-      "observed_revision": "54d776cefec1d8c23e8510c018aee595b49d4af8",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/rone-stats/tree/54d776cefec1d8c23e8510c018aee595b49d4af8",
+      "observed_revision": "c92b865b541b855453e59cf05ac1980e598282fb",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/rone-stats/tree/c92b865b541b855453e59cf05ac1980e598282fb",
       "sha256": {
-        "README.md": "4cab08e2825c6318b713e41ba0b68a57805a322ad0d666cf1dee680762b80dcd",
-        "manifests/release.json": "2efa4e212b87d897df7ea5ae8d1969d64711537cb65d94964ef56cf8998cbefa"
+        "README.md": "b3a5bc645db4b497f5264a72f0374f0de3a45cf531e32eb935be9bb00587a88e",
+        "manifests/release.json": "d66d7a57f56ffca21958ff4df5e792daa4a85b14fd759fca7f21a2ecd8611737"
       }
     },
     {
       "github_source": null,
       "id": "kapanet-dev/kosis-stats",
-      "observed_revision": "179cc1ba6b554eca74cbf86b271f7ee284e2e8fd",
+      "observed_revision": "28f210360e017e5478c02d5813ebc1038270a866",
       "producer_type": "separate_operational_source",
-      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/179cc1ba6b554eca74cbf86b271f7ee284e2e8fd",
+      "revision_url": "https://huggingface.co/datasets/kapanet-dev/kosis-stats/tree/28f210360e017e5478c02d5813ebc1038270a866",
       "sha256": {
-        "README.md": "9d27232275427c08f14e6f90f6248f93b0d1ef28a944f7d2a95e6a1c6deea804",
-        "manifest.json": "33cd0e89bb88968af6dffc1610bef1843be3676c01ee3825069a56e1891261c8"
+        "README.md": "fb313380a0df6f9c1b8ec5a254c3077225455b84afdd20647c59d2066068c1d2",
+        "manifest.json": "e72c4b7effcb9aedfd1ac838b92e6dad6cb1dc2311a6a1b7fb5ce119fa7e9217"
       }
     },
     {

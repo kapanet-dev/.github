@@ -74,10 +74,9 @@ class WorkflowTests(unittest.TestCase):
             central[central.index("on:") : -1], template[template.index("on:") : -1]
         )
         uses = "    uses: kapanet-dev/.github/.github/workflows/codex-gate.yml@"
-        self.assertEqual(central[-1], uses + "9ebe2b50448764d2c67d547f8b86834c19054362")
-        self.assertEqual(
-            template[-1], uses + "54b1b2d643f68f1f52005fcddf56779e42b50dab"
-        )
+        expected = uses + "c01bde06aeffe9e7e1d065d267babd9a16971ac0"
+        self.assertEqual(central[-1], expected)
+        self.assertEqual(template[-1], expected)
 
 
 class RuleTests(unittest.TestCase):
@@ -133,18 +132,18 @@ class RuleTests(unittest.TestCase):
             "pending",
         )
 
-    def test_prior_resolved_findings_do_not_block(self):
+    def test_all_unresolved_threads_block_until_resolved(self):
         resolved = {**FINDING, "isResolved": True}
         comments = CASES["unresolved-finding-thread"]["comments"]
         self.assertEqual(gate.evaluate(PR, comments, [resolved])[0], "success")
-        # Only a thread's author matters; a similarly named human isn't Codex.
+        # A human thread blocks independently of bot identity.
         human = {
             "isResolved": False,
             "comments": {
                 "nodes": [{"author": {"login": gate.GRAPHQL_BOT, "__typename": "User"}}]
             },
         }
-        self.assertEqual(gate.evaluate(PR, comments, [human])[0], "success")
+        self.assertEqual(gate.evaluate(PR, comments, [human])[0], "pending")
         human["comments"]["nodes"][0]["author"] = None
         self.assertEqual(gate.evaluate(PR, comments, [human])[0], "pending")
 
@@ -166,220 +165,39 @@ class RuleTests(unittest.TestCase):
             }
             self.assertEqual(gate.evaluate(PR, [comment])[0], expected)
 
-    def test_security_review_must_be_completed_for_same_head(self):
-        body = CASES["security-review-failed"]["comments"][0]["body"]
-        completed = body.replace('"failed"', '"completed"')
-        self.assertEqual(
-            gate.evaluate(PR, [{**CLEAN, "body": completed}])[0], "success"
-        )
-        stale_security = (
-            completed[: completed.rindex(HEAD)]
-            + "a" * 40
-            + completed[completed.rindex(HEAD) + 40 :]
-        )
-        self.assertEqual(
-            gate.evaluate(PR, [{**CLEAN, "body": stale_security}])[0], "pending"
-        )
-        self.assertEqual(
-            gate.evaluate(
-                PR, [{**CLEAN, "body": body.replace('"failed"', '"running"')}]
-            )[0],
-            "pending",
-        )
-
-    def test_security_null_findings_are_allowed_only_when_completed(self):
-        review = {
-            "commit_sha": HEAD,
-            "status": "completed",
-            "has_any_findings": None,
-            "has_unresolved_findings": None,
-        }
-        self.assertEqual(gate.review_status(review, HEAD, "security")[0], "pending")
-        self.assertEqual(
-            gate.review_status({**review, "status": "running"}, HEAD, "security")[0],
-            "pending",
-        )
-        self.assertEqual(
-            gate.review_status(
-                {**review, "has_unresolved_findings": False}, HEAD, "security"
-            ),
-            ("pending", "Invalid security review state"),
-        )
-        self.assertEqual(
-            gate.review_status(review, HEAD, "code"),
-            ("pending", "Invalid code review state"),
-        )
-        missing = {
-            key: value for key, value in review.items() if key != "has_any_findings"
-        }
-        self.assertEqual(gate.review_status(missing, HEAD, "security")[0], "pending")
-        self.assertEqual(
-            gate.review_status({**review, "status": "failed"}, HEAD, "security")[0],
-            "pending",
-        )
-        self.assertEqual(
-            gate.review_status(
-                {**review, "has_any_findings": False, "has_unresolved_findings": True},
-                HEAD,
-                "security",
-            )[0],
-            "pending",
-        )
-        self.assertEqual(
-            gate.review_status(
-                {
-                    **review,
-                    "status": "failed",
-                    "has_any_findings": False,
-                    "has_unresolved_findings": False,
-                },
-                HEAD,
-                "security",
-            )[0],
-            "failure",
-        )
-
-    def test_security_required_and_receipts_bound_to_head(self):
+    def test_code_review_alone_and_null_optional_fields(self):
         state = gate.parse_state(CLEAN["body"])
-
-        def marker(value):
-            return {
-                **CLEAN,
-                "body": "<!-- codex-review-state:v1 "
-                + json.dumps(value)
-                + " -->\n"
-                + CLEAN["body"].splitlines()[-1],
-            }
-
-        code = state["code_review"]
-        sec = state["security_review"]
-        self.assertEqual(
-            gate.evaluate(PR, [marker({"code_review": code})]),
-            ("pending", f"Waiting for security review on {HEAD[:7]}"),
-        )
-        for status in ("running",):
-            self.assertEqual(
-                gate.evaluate(
-                    PR,
-                    [
-                        marker(
-                            {
-                                "code_review": code,
-                                "security_review": {
-                                    **sec,
-                                    "status": status,
-                                    "has_any_findings": None,
-                                    "has_unresolved_findings": None,
-                                },
-                            }
-                        )
-                    ],
-                )[0],
-                "pending",
-            )
-        self.assertEqual(gate.evaluate(PR, [marker(state)])[0], "success")
-        self.assertEqual(
-            gate.evaluate(
-                PR,
-                [
-                    marker(
-                        {
-                            "code_review": code,
-                            "security_review": {
-                                **sec,
-                                "has_any_findings": True,
-                                "has_unresolved_findings": True,
-                            },
-                        }
-                    )
-                ],
-            )[0],
-            "failure",
-        )
-        receipt = FIXTURES["additional_signals"]["security_receipt"]
-        reaction = FIXTURES["additional_signals"]["reaction"]
-        pr = {**PR, "created_at": "2026-12-07T08:00:00Z"}
-        floor = gate.timestamp("2026-12-07T09:00:00Z")
-        for comments in (
-            [],
-            [{**receipt, "body": receipt["body"].replace(HEAD[:10], "a" * 10)}],
+        for extra in (
+            None,
+            {
+                "status": None,
+                "commit_sha": None,
+                "has_any_findings": None,
+                "has_unresolved_findings": None,
+            },
+            {"status": "failed"},
         ):
-            self.assertEqual(
-                gate.evaluate(pr, comments, reactions=[reaction], head_at=floor)[0],
-                "pending",
-            )
-
-    def test_public_null_security_summary_and_fail_closed_variants(self):
-        comment = FIXTURES["public_null_summary"]
-        body = comment["body"]
-        sha = "db53a40ffcef91bb6bd792629822b6c7a4f2dfaf"
-        pr = {
-            **PR,
-            "number": 34,
-            "head": {"sha": sha},
-            "base": {"repo": {"full_name": "kapanet-dev/.github"}},
-        }
-        marker = (
-            body[body.index("<!-- codex-security-review:v1") :].split("-->", 1)[0]
-            + "-->"
-        )
-        self.assertEqual(gate.evaluate(pr, [comment])[0], "success")
-        variants = [
-            body.replace(marker, ""),
-            body.replace('"headSha":"' + sha, '"headSha":"' + "a" * 40),
-            body.replace(
-                '"status":"completed"} -->\n<details>',
-                '"status":"running"} -->\n<details>',
-            ),
-            body.replace(
-                '"repository":"kapanet-dev/.github"', '"repository":"wrong/repo"'
-            ),
-            body.replace('"pullRequestNumber":34', '"pullRequestNumber":35'),
-            body + marker,
-            body.replace('"headSha":', '"headSha":"x","headSha":'),
-        ]
-        for variant in variants:
-            with self.subTest(variant=variant[:150]):
-                self.assertEqual(
-                    gate.evaluate(pr, [{**comment, "body": variant}])[0], "pending"
+            with self.subTest(extra=extra):
+                body = (
+                    "<!-- codex-review-state:v1 "
+                    + json.dumps({**state, "security_review": extra})
+                    + " -->"
                 )
-        finding = body.replace(
-            '"has_any_findings":null,"has_unresolved_findings":null',
-            '"has_any_findings":true,"has_unresolved_findings":true',
-        )
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": finding}])[0], "failure"
-        )
-        resolved_findings = body.replace(
-            '"has_any_findings":null,"has_unresolved_findings":null',
-            '"has_any_findings":true,"has_unresolved_findings":false',
-        )
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": resolved_findings}])[0], "pending"
-        )
-        receipt = FIXTURES["additional_signals"]["security_receipt"]
-        receipt = {**receipt, "body": receipt["body"].replace(HEAD[:10], sha[:10])}
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": body.replace(marker, "")}, receipt])[
-                0
-            ],
-            "success",
-        )
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": body + marker}, receipt])[0],
-            "pending",
-        )
-        false_body = body.replace(
-            '"has_any_findings":null,"has_unresolved_findings":null',
-            '"has_any_findings":false,"has_unresolved_findings":false',
-        )
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": false_body}])[0], "success"
-        )
-        self.assertEqual(
-            gate.evaluate(pr, [{**comment, "body": false_body.replace(marker, "")}])[0],
-            "pending",
-        )
+                self.assertEqual(
+                    gate.evaluate(PR, [{**CLEAN, "body": body}])[0], "success"
+                )
+
+    def test_completed_requires_both_flags_explicitly_false(self):
+        code = gate.parse_state(CLEAN["body"])["code_review"]
+        for key in ("has_any_findings", "has_unresolved_findings"):
+            for value in (None, 0, "false", True):
+                with self.subTest(key=key, value=value):
+                    self.assertNotEqual(
+                        gate.review_status({**code, key: value}, HEAD)[0], "success"
+                    )
+            incomplete = dict(code)
+            del incomplete[key]
+            self.assertEqual(gate.review_status(incomplete, HEAD)[0], "pending")
 
     def test_events_use_pr_number_not_event_sha(self):
         payload = {"pull_request": {"number": 17, "head": {"sha": "ignored"}}}
@@ -417,11 +235,66 @@ class SignalTests(unittest.TestCase):
         head_at = (
             gate.timestamp(self.floor if floor is True else floor) if floor else None
         )
-        signals["comments"] = [
-            *signals.get("comments", []),
-            self.signals["security_receipt"],
-        ]
         return gate.evaluate(self.pr, head_at=head_at, **signals)[0]
+
+    def test_security_only_is_not_a_code_review(self):
+        receipt = self.signals["security_receipt"]
+        self.assertEqual(self.verdict(comments=[receipt]), "pending")
+        self.assertEqual(self.verdict(comments=[CLEAN, receipt]), "success")
+        state = {"security_review": gate.parse_state(CLEAN["body"])["code_review"]}
+        body = "<!-- codex-review-state:v1 " + json.dumps(state) + " -->"
+        self.assertEqual(
+            self.verdict(
+                comments=[{**CLEAN, "body": body}, receipt],
+                reactions=[self.signals["reaction"]],
+            ),
+            "pending",
+        )
+
+    def test_newer_signals_override_completed_state_even_with_later_thumb(self):
+        at = CLEAN["updated_at"]
+        thumb = {**self.signals["reaction"], "created_at": "2026-12-07T13:00:00Z"}
+        eyes = {**thumb, "content": "eyes", "created_at": at}
+        review = {
+            **self.signals["findings_review"],
+            "commit_id": HEAD,
+            "submitted_at": at,
+        }
+        self.assertEqual(
+            self.verdict(comments=[CLEAN], reactions=[eyes, thumb]), "pending"
+        )
+        self.assertEqual(
+            self.verdict(comments=[CLEAN], reactions=[thumb], reviews=[review]),
+            "failure",
+        )
+        pending = {**review, "state": "PENDING", "submitted_at": None}
+        self.assertEqual(self.verdict(comments=[CLEAN], reviews=[pending]), "pending")
+
+    def test_ambiguous_receipts_never_supply_approval(self):
+        clean = self.signals["clean_comment"]
+        for suffix in (
+            gate.RECEIPT,
+            "**Reviewed commit:** " + chr(96) + HEAD + chr(96),
+        ):
+            with self.subTest(suffix=suffix):
+                body = clean["body"] + "\n" + suffix
+                self.assertEqual(
+                    self.verdict(comments=[{**clean, "body": body}]), "pending"
+                )
+
+    def test_resolved_findings_on_head_still_require_a_clean_review(self):
+        body = CLEAN["body"].replace(
+            '"has_any_findings":false', '"has_any_findings":true'
+        )
+        comment = {**CLEAN, "body": body}
+        self.assertEqual(
+            self.verdict(
+                comments=[comment],
+                threads=[{**FINDING, "isResolved": True}],
+                reactions=[self.signals["reaction"]],
+            ),
+            "failure",
+        )
 
     def test_real_reaction_shape_and_strict_time_and_bot_identity(self):
         reaction = self.signals["reaction"]
@@ -596,7 +469,7 @@ class SignalTests(unittest.TestCase):
         )
         for key, outcome in [
             ("running", "pending"),
-            ("security-review-failed", "failure"),
+            ("code-review-failed", "failure"),
         ]:
             self.assertEqual(
                 self.verdict(reactions=[reaction], comments=CASES[key]["comments"]),
@@ -777,7 +650,7 @@ class RunTests(unittest.TestCase):
     def test_run_uses_head_time_only_for_fallback_and_fails_closed_on_api_error(self):
         self.api.pulls.return_value = [SignalTests.pr]
         self.api.pull.return_value = SignalTests.pr
-        self.api.comments.return_value = [SignalTests.signals["security_receipt"]]
+        self.api.comments.return_value = []
         self.api.reactions.return_value = [SignalTests.signals["reaction"]]
         self.api.head_activity_at.side_effect = [
             gate.timestamp(SignalTests.floor),
@@ -802,26 +675,16 @@ class RunTests(unittest.TestCase):
         self.assertEqual(gate.inspect_pr(self.api, pr)[0], "failure")
         self.assertEqual(gate.inspect_pr(self.api, pr)[0], "success")
 
-    def test_nullable_running_reviews(self):
-        for label in ("code", "security"):
-            state = gate.parse_state(CLEAN["body"])
-            state[label + "_review"].update(
-                status="running", has_any_findings=None, has_unresolved_findings=None
-            )
-            self.assertEqual(
-                gate.evaluate(
-                    PR,
-                    [
-                        {
-                            **CLEAN,
-                            "body": "<!-- codex-review-state:v1 "
-                            + json.dumps(state)
-                            + " -->",
-                        }
-                    ],
-                ),
-                ("pending", f"Codex {label} review running"),
-            )
+    def test_nullable_running_review(self):
+        state = gate.parse_state(CLEAN["body"])
+        state["code_review"].update(
+            status="running", has_any_findings=None, has_unresolved_findings=None
+        )
+        body = "<!-- codex-review-state:v1 " + json.dumps(state) + " -->"
+        self.assertEqual(
+            gate.evaluate(PR, [{**CLEAN, "body": body}]),
+            ("pending", "Codex code review running"),
+        )
 
     def test_scan_continues_on_api_error_and_replaces_prior_success(self):
         dependency_pr = {
@@ -862,9 +725,7 @@ class RunTests(unittest.TestCase):
         ]
         second_comment = {
             **CLEAN,
-            "body": CLEAN["body"]
-            .replace(HEAD, second_head)
-            .replace('"pullRequestNumber":17', '"pullRequestNumber":19'),
+            "body": CLEAN["body"].replace(HEAD, second_head),
         }
         self.api.comments.side_effect = [[CLEAN], [second_comment]] * 2
         should_run, selected = gate.event_selection("schedule", {})

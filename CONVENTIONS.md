@@ -48,10 +48,10 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 
 공통 정책을 바꾸는 PR에는 전체 저장소 검토표를 연결합니다. 현재 저장소 목록과 기준 커밋을 기록하고 각 저장소에서 적용 여부와 근거를 밝힙니다. 데이터를 만드는 코드부터 이를 읽는 CLI·MCP, 배포 작업과 사용자 문서까지 추적합니다. 공통 규칙과 각 저장소의 `AGENTS.md`, 스킬, 설치 예시, 별도 PR 양식과 고정 버전을 대조합니다. 저장소별 제약은 적용 범위와 이유를 명시합니다. 생성 문서는 원본과 최종 배포 화면을 함께 확인합니다. 호환성 검사 결과, 배포 순서, 미해결 사항과 후속 작업을 기록합니다.
 
-- [ ] **모든 저장소에 같은 조건**을 적용합니다. 현재 PR head SHA에서 저장소 필수 CI 통과, Codex 코드·보안 검토 완료, 미해결 지적과 리뷰 스레드 0개를 확인합니다. 옛 SHA의 승인은 무효입니다.
+- [ ] **모든 저장소에 같은 조건**을 적용합니다. 필수 CI와 Codex 일반 코드리뷰가 모두 현재 PR head의 동일한 SHA에서 통과해야 합니다. 미해결 지적과 리뷰 스레드는 0개여야 하며 새 커밋을 푸시하면 다시 확인합니다.
 - [ ] GitHub Rulesets에서 `main-protection`이 `main`에 **Active**인지 봅니다. PR 필수, 모든 리뷰 스레드 해결 필수, 해당 CI와 GitHub Actions 출처의 `codex-review` 필수를 확인합니다. 우회를 추가하지 않습니다.
 - [ ] CI 이름은 저장소별로 확인합니다. 예: 이 저장소의 [CI](.github/workflows/ci.yml)는 워크플로 `Offline traffic tests`, 필수 job은 `test`입니다. `codex-review`는 중앙 워크플로가 **head에 쓰는 커밋 상태**이지 job 이름이 아닙니다.
-- [ ] `codex-review: success`만으로 두 검토의 완료를 단정하지 않습니다. [현행 게이트](docs/codex-gate.md)는 Dependabot PR에도 같은 기준을 적용하며 대체 승인 신호도 지원합니다. 같은 head의 코드·보안 완료 근거가 하나라도 없으면 자동 병합을 예약하지 않습니다.
+- [ ] [Plus 형식의 게이트 판정](docs/codex-gate.md)에 따라 일반 코드리뷰 근거를 현재 head와 대조합니다. 보안 전용 신호만으로는 승인하지 않습니다. Dependabot PR도 동일하게 검토하고 기존 CodeQL 및 필수 CI를 유지합니다. 근거가 부족하면 자동 병합을 예약하지 않습니다.
 - [ ] 지적을 수정하고 push → 반영 근거를 남기고 스레드 해결 → PR에 `@codex review`로 재검토 요청 → 새 head의 결과 확인. 반영하지 않은 지적은 이유를 기록합니다.
 - [ ] 보호 설정 확인 후 squash·auto-merge를 허용하고 병합 후 head 브랜치 자동 삭제를 켭니다. 해당 PR 브랜치에서는 `gh pr merge --auto --squash`를 사용합니다. 이미 조건이 맞으면 즉시 병합될 수 있습니다.
 
@@ -62,7 +62,7 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 3. 시험 PR을 초안에서 검토 가능 상태로 전환해 게이트가 다시 실행되는지 확인하고, head의 `pending` → `success`, 미해결 지적의 차단과 발행 주체를 확인합니다. branch ruleset을 적용한 뒤 [브랜치 적용 규칙][rules]에서 필수 검사와 스레드 조건을 다시 확인합니다.
 4. 검토 증거가 부족한 PR을 자동으로 병합하지 않도록 한 뒤에만 자동 병합을 사용합니다. 게이트 이상 시 자동 병합을 중지하고 caller를 고칩니다. 필수 검사를 빼지 않습니다.
 
-**운영 결정:** 예외 없이 코드·보안 검토 후 squash 병합, 병합 브랜치 삭제. **확인 근거:** [기여 안내](CONTRIBUTING.md) · [게이트 계약](docs/codex-gate.md) · [중앙 구현](.github/workflows/codex-gate.yml) · [활성 ruleset 목록][rulesets].
+**운영 결정** — 동일 SHA의 필수 검사와 일반 코드리뷰 통과 및 모든 스레드 해결 후 squash 병합하고 병합 브랜치를 삭제합니다. [기여 안내](CONTRIBUTING.md) · [게이트 계약](docs/codex-gate.md) · [중앙 구현](.github/workflows/codex-gate.yml) · [활성 ruleset 목록][rulesets]
 
 ## 4. 커밋·PR·변경 기록
 
@@ -166,7 +166,7 @@ GitHub 계정과 Hugging Face(HF) 조직 `kapanet-dev`의 기여자·검토자�
 ## English summary
 
 License KAPANET-DEV’s own code, markup, documentation, data processing, compilation, schemas and cards under **AGPL-3.0-only**. Keep source terms and attribution intact. Display the bilingual unofficial notice at every public entry point.
-Merge only a tested head with completed Codex code and security reviews and resolved threads. Pin dataset revisions, verify hashes, and leave runtime-owned repositories to their release pipelines. Never accept an answer change without independent review.
+Merge only after required checks and the regular Codex code review pass on the same current PR head SHA and all threads are resolved. Security-only signals cannot approve code. Pin dataset revisions, verify hashes, and leave runtime-owned repositories to their release pipelines. Never accept an answer change without independent review.
 
 [agpl]: https://www.gnu.org/licenses/agpl-3.0.html
 [notice]: https://github.com/kapanet-dev/kapa_exam/blob/main/NOTICE.md

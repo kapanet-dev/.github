@@ -111,6 +111,8 @@ EPICS = {
 - [ ] kapanet-dev/kapa_runtime#131 시장 게시 전 기존 판본 복구와 변경분 검증 비용 분리 및 개선
 - [ ] kapanet-dev/kapa_runtime#134 시장 원천 로컬 선수집과 HF 일괄 게시 분리
 - [ ] kapanet-dev/kapa_runtime#150 전국 공시가격 8종의 공고·첨부 판본별 누락 검출과 중단 재개
+- [ ] kapanet-dev/.github#91 모든 HF 자료에서 통계별 선택과 실제 수록 범위·사용법을 검증
+- [ ] kapanet-dev/kapa_runtime#157 Ubuntu 합성 시험이 10분을 넘을 때 지연 단계와 반복 비용을 추적
 """,
         "children": [
             ("kapa_runtime", None, None, 5),
@@ -125,6 +127,8 @@ EPICS = {
             ("kapa_runtime", None, None, 131),
             ("kapa_runtime", None, None, 134),
             ("kapa_runtime", None, None, 150),
+            (".github", None, None, 91),
+            ("kapa_runtime", None, None, 157),
         ],
     },
     "M3": {
@@ -254,11 +258,13 @@ Dependabot·CodeQL 경보를 해소하고 의존성 잠금 파일이 해시 고�
 - [x] kapanet-dev/kapa_runtime#28 Dependabot 경보 30건 해소
 - [x] kapanet-dev/kapa_runtime#29 CodeQL clear-text-logging 경보 3건 판단
 - [x] kapanet-dev/kapa_skills#28 Dependabot 경보 15건 해소
+- [ ] kapanet-dev/.github#94 시험 HF 작성기를 패치된 PyArrow로 전환하고 동결 통계 환경과 분리
 """,
         "children": [
             ("kapa_runtime", None, None, 28),
             ("kapa_runtime", None, None, 29),
             ("kapa_skills", None, None, 28),
+            (".github", None, None, 94),
         ],
     },
     "M7": {

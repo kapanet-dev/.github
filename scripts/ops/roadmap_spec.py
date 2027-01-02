@@ -259,12 +259,14 @@ Dependabot·CodeQL 경보를 해소하고 의존성 잠금 파일이 해시 고�
 - [x] kapanet-dev/kapa_runtime#29 CodeQL clear-text-logging 경보 3건 판단
 - [x] kapanet-dev/kapa_skills#28 Dependabot 경보 15건 해소
 - [ ] kapanet-dev/.github#94 시험 HF 작성기를 패치된 PyArrow로 전환하고 동결 통계 환경과 분리
+- [ ] kapanet-dev/.github#95 코드 검토 완료 후 보안 검토 기록이 없는 PR과 Dependabot 실행 누락 점검
 """,
         "children": [
             ("kapa_runtime", None, None, 28),
             ("kapa_runtime", None, None, 29),
             ("kapa_skills", None, None, 28),
             (".github", None, None, 94),
+            (".github", None, None, 95),
         ],
     },
     "M7": {
